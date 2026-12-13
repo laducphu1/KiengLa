@@ -1,0 +1,14 @@
+rules_version = '2';
+
+// Ảnh cây nằm dưới users/{uid}/...; chỉ chủ sở hữu đọc, ghi.
+// Ảnh đã nén trên máy (cạnh dài khoảng 1600 px) nên giới hạn 5 MB là dư.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /users/{uid}/{allPaths=**} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+  }
+}

@@ -1,0 +1,19 @@
+firebase/node_modules/
+firebase/*.log
+firebase/.firebase/
+.DS_Store
+
+# ~/.gitignore_global bỏ qua các mẫu dưới đây; dự án này cần chúng.
+!*.md
+!pubspec.lock
+!package-lock.json
+!*.xcscheme
+!*.xcfilelist
+!*.sh
+!android/
+!app/android/**
+
+# Build và cấu hình cục bộ
+firebase/firestore-debug.log
+firebase/functions/lib/
+.claude/settings.local.json

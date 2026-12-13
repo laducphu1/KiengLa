@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "dev": "THAY-BANG-ID-DU-AN-DEV",
+    "prod": "THAY-BANG-ID-DU-AN-PROD"
+  }
+}

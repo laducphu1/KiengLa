@@ -1,0 +1,24 @@
+{
+  "v": 3,
+  "layout": "files",
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-12T06:53:00Z"
+  },
+  "title": "Kiểng lá — hệ thống thiết kế",
+  "namespace": "KiengLa",
+  "libraries": [],
+  "sections": {},
+  "groups": [],
+  "assetGroups": {},
+  "blobs": {},
+  "docs": {
+    "sections": []
+  },
+  "lastChange": {
+    "at": "2026-12-13T15:45:00Z",
+    "by": "Claude",
+    "via": "Claude Code",
+    "note": "Thêm nhóm Hồ sơ cây: PlantHero, FertilizeCard, QuickLog, CareJournal, PlantStatusCard, PlantInfo, LogSheet"
+  }
+}

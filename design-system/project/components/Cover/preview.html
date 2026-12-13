@@ -1,0 +1,52 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; background: var(--surface); }
+  .cover { position: relative; width: 960px; height: 288px; overflow: hidden; background: var(--surface); font-family: var(--font-system); }
+  .cover svg { position: absolute; left: 0; top: 0; }
+  .b-primary { fill: var(--primary); }
+  .b-container { fill: var(--primary-container); }
+  .b-tertiary { fill: var(--tertiary); }
+  .b-ink { fill: var(--on-surface); }
+  .leaf-light { fill: var(--primary-container); }
+  .leaf-dark { fill: var(--primary); }
+  .r12 { rx: var(--radius-12); }
+  .name { position: absolute; left: 48px; bottom: 92px; margin: 0; font-size: 88px; line-height: .95; font-weight: 600; letter-spacing: -1px; color: var(--on-surface); max-width: 440px; }
+  .tag { position: absolute; left: 48px; bottom: 40px; margin: 0; font-size: 13px; line-height: 18px; color: var(--on-surface-variant); max-width: 400px; }
+</style>
+</head>
+<body>
+<div class="cover">
+  <svg width="960" height="288" viewBox="0 0 960 288" aria-hidden="true">
+    <!--
+      blocks: primary 224×288 (slab, bleeds top and bottom), primary-container 256×144 (bleeds top/right),
+              tertiary 160×128, on-surface 80×128 (bleeds right/bottom); gaps space-16.
+      arrangement: one tall slab with satellites, everything right of x = 480.
+      pattern: literal motif "leaf" — lens shapes from two arcs of 2×radius-28 (56px), the README's subject is foliage.
+      scales: space-16 gaps and pitch (leaf grid 56 + space-16 = 72), radius-12 on the free corners, radius-28 for the leaf arcs.
+    -->
+    <rect class="b-primary" x="480" y="0" width="224" height="288"/>
+    <rect class="b-container r12" x="720" y="-12" width="252" height="156"/>
+    <rect class="b-tertiary r12" x="720" y="160" width="152" height="140"/>
+    <rect class="b-ink r12" x="888" y="160" width="84" height="140"/>
+    <g class="leaf-light">
+      <path d="M512 88 A56 56 0 0 1 568 32 A56 56 0 0 1 512 88 Z"/>
+      <path d="M584 160 A56 56 0 0 1 640 104 A56 56 0 0 1 584 160 Z"/>
+      <path d="M512 232 A56 56 0 0 1 568 176 A56 56 0 0 1 512 232 Z"/>
+      <path d="M584 304 A56 56 0 0 1 640 248 A56 56 0 0 1 584 304 Z"/>
+      <path d="M656 88 A56 56 0 0 1 712 32 A56 56 0 0 1 656 88 Z" transform="translate(-16 0)"/>
+    </g>
+    <g class="leaf-dark">
+      <path d="M760 112 A56 56 0 0 1 816 56 A56 56 0 0 1 760 112 Z"/>
+      <path d="M832 112 A56 56 0 0 1 888 56 A56 56 0 0 1 832 112 Z"/>
+      <path d="M904 112 A56 56 0 0 1 960 56 A56 56 0 0 1 904 112 Z"/>
+    </g>
+  </svg>
+  <h1 class="name">Kiểng lá</h1>
+  <p class="tag">Sổ tay chăm kiểng lá: biết hôm nay làm gì, với cây nào, theo lịch và theo thời tiết.</p>
+</div>
+</body>
+</html>

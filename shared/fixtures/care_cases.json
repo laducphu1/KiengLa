@@ -1,0 +1,79 @@
+{
+  "_doc": "Dữ liệu mẫu dùng chung: test Dart (app/test/domain/shared_fixtures_test.dart) và test TypeScript (firebase/functions/src/care/due.test.ts) cùng chạy, để hai bản tính hạn bón không lệch nhau. Thời điểm là giờ Việt Nam, không kèm múi giờ.",
+  "base": {
+    "spaces": [
+      {
+        "id": "s1",
+        "name": "Ban công",
+        "defaultCondition": "rainExposed",
+        "zones": [
+          { "id": "z1", "name": "Mái che", "condition": "covered", "rect": { "left": 0, "top": 0, "width": 0.5, "height": 1 } }
+        ]
+      }
+    ],
+    "shelves": [
+      { "id": "k1", "spaceId": "s1", "name": "Kệ sắt", "position": { "x": 0.2, "y": 0.5 }, "tierCount": 3 }
+    ],
+    "plants": [
+      { "id": "a", "code": "KL-0001", "cultivarName": "Anthurium", "status": "alive", "placement": { "kind": "map", "spaceId": "s1", "x": 0.1, "y": 0.1 } },
+      { "id": "b", "code": "KL-0002", "cultivarName": "Philodendron", "status": "alive", "placement": { "kind": "shelf", "shelfId": "k1", "tier": 0, "order": 0 } },
+      { "id": "c", "code": "KL-0003", "cultivarName": "Monstera", "status": "alive", "placement": { "kind": "map", "spaceId": "s1", "x": 0.8, "y": 0.5 } },
+      { "id": "d", "code": "KL-0004", "cultivarName": "Alocasia", "status": "alive", "placement": { "kind": "unplaced" } },
+      { "id": "e", "code": "KL-0005", "cultivarName": "Syngonium", "status": "dead", "placement": { "kind": "unplaced" } },
+      { "id": "f", "code": "KL-0006", "cultivarName": "Hoya", "status": "alive", "placement": { "kind": "map", "spaceId": "s1", "x": 0.5, "y": 0.5 } }
+    ]
+  },
+  "cases": [
+    {
+      "name": "chưa bón lần nào: mọi cây đang nuôi đến hạn hôm nay; cây trên cạnh vùng thuộc vùng",
+      "today": "2026-12-12",
+      "events": [],
+      "schedules": [],
+      "expected": {
+        "due": [["a", 0], ["b", 0], ["c", 0], ["d", 0], ["f", 0]],
+        "groups": [["space:s1", "Ban công · Hứng mưa", ["c"]], ["zone:z1", "Ban công · Mái che", ["a", "b", "f"]], ["none", "Chưa đặt chỗ", ["d"]]]
+      }
+    },
+    {
+      "name": "quá hạn lâu hơn lên trước; bản ghi nhóm tính cho mọi cây trong đó",
+      "today": "2026-12-12",
+      "events": [
+        { "id": "1", "type": "fertilize", "occurredAt": "2026-11-25T17:00", "plantIds": ["c"] },
+        { "id": "2", "type": "fertilize", "occurredAt": "2026-11-28T23:50", "plantIds": ["a", "b", "f"] },
+        { "id": "3", "type": "fertilize", "occurredAt": "2026-12-10T08:00", "plantIds": ["d"] },
+        { "id": "4", "type": "water", "occurredAt": "2026-12-11T17:00", "plantIds": ["a"] }
+      ],
+      "schedules": [],
+      "expected": {
+        "due": [["c", 3], ["a", 0], ["b", 0], ["f", 0]],
+        "groups": [["space:s1", "Ban công · Hứng mưa", ["c"]], ["zone:z1", "Ban công · Mái che", ["a", "b", "f"]]]
+      }
+    },
+    {
+      "name": "lịch cây thắng lịch vùng, lịch vùng thắng mặc định",
+      "today": "2026-12-12",
+      "events": [
+        { "id": "1", "type": "fertilize", "occurredAt": "2026-12-02T17:00", "plantIds": ["a", "b", "c", "d", "f"] }
+      ],
+      "schedules": [
+        { "id": "fertilize-zone-z1", "taskType": "fertilize", "intervalDays": 7, "target": { "kind": "zone", "id": "z1" } },
+        { "id": "fertilize-plant-b", "taskType": "fertilize", "intervalDays": 30, "target": { "kind": "plant", "id": "b" } },
+        { "id": "fertilize-plant-d", "taskType": "fertilize", "intervalDays": 10, "target": { "kind": "plant", "id": "d" } }
+      ],
+      "expected": {
+        "due": [["a", 3], ["f", 3], ["d", 0]],
+        "groups": [["zone:z1", "Ban công · Mái che", ["a", "f"]], ["none", "Chưa đặt chỗ", ["d"]]]
+      }
+    },
+    {
+      "name": "lần bón gần nhất thắng; không có việc thì nhóm rỗng",
+      "today": "2026-12-12",
+      "events": [
+        { "id": "1", "type": "fertilize", "occurredAt": "2026-10-01T17:00", "plantIds": ["a", "b", "c", "d", "f"] },
+        { "id": "2", "type": "fertilize", "occurredAt": "2026-12-05T17:00", "plantIds": ["a", "b", "c", "d", "f"] }
+      ],
+      "schedules": [],
+      "expected": { "due": [], "groups": [] }
+    }
+  ]
+}
