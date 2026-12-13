@@ -16,9 +16,9 @@
     "sections": []
   },
   "lastChange": {
-    "at": "2026-12-13T15:45:00Z",
+    "at": "2026-12-13T16:25:00Z",
     "by": "Claude",
     "via": "Claude Code",
-    "note": "Thêm nhóm Hồ sơ cây: PlantHero, FertilizeCard, QuickLog, CareJournal, PlantStatusCard, PlantInfo, LogSheet"
+    "note": "Thêm nhóm Thêm cây: PhotoField, CultivarField, ChoiceChips, SaveBar, SavedSheet"
   }
 }
