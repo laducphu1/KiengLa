@@ -76,9 +76,15 @@ Máy chỉ có Java 17 thì chạy tạm bằng CLI v13:
 
 ## M1: hồ sơ cây và bộ sưu tập
 
-- **Thêm cây (S5):** nút + ở giữa thanh điều hướng. Ba trường bắt buộc: ảnh, tên dòng
-  (gõ tự do, gợi ý tên đã dùng), ngày mua (mặc định hôm nay, không được sau hôm nay).
-  Người bán, giá, tên khoa học, ghi chú nằm trong "Thêm chi tiết".
+- **Thêm cây (S5):** nút + ở giữa thanh điều hướng. Ba trường bắt buộc: ảnh (nút Chụp ảnh /
+  Thư viện ngay trong ô ảnh), tên dòng (gõ tự do, gợi ý tên đã dùng kèm số cây đang có),
+  ngày mua (chip Hôm nay / Hôm qua / Chọn ngày…, không được sau hôm nay). Nút Lưu bị khoá
+  thì nói còn thiếu gì. Người bán, giá, tên khoa học, ghi chú nằm trong "Thêm chi tiết".
+- **Đặt ở đâu khi thêm:** chọn một vùng (hoặc phần còn lại của không gian) hay "Để sau".
+  Cây được đặt lên sơ đồ ở điểm xa các chậu và kệ đã có (`domain/logic/quick_place.dart`);
+  chỉnh vị trí chính xác sau trong Không gian. Màn Sửa cây không đổi chỗ đặt.
+- **Mã ID hiện trước khi lưu** ("Mã sẽ là KL-0013"). Lưu xong, tấm "Đã lưu" hiện mã to để
+  ghi lên thẻ chậu, với Xong / Thêm cây khác (giữ ngày mua và chỗ đặt) / Xem hồ sơ cây.
 - **Ảnh:** image_picker thu nhỏ khi chọn; xử lý trên isolate ra ảnh chính (cạnh dài 1600 px)
   và ảnh nhỏ (400 px). Ghi ra máy trước, `UploadQueue` tải lên Storage, thử lại khi lỗi,
   giữ hàng đợi qua các lần mở app. Máy mới chưa có ảnh thì tải về rồi lưu lại.

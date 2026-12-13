@@ -534,11 +534,5 @@ class _EmptyCollection extends StatelessWidget {
   }
 }
 
-/// Mở màn Thêm cây; lưu xong thì báo mã cây vừa tạo.
-Future<void> addPlantAndReport(BuildContext context) async {
-  final messenger = ScaffoldMessenger.of(context);
-  final code = await openPlantForm(context);
-  if (code != null) {
-    messenger.showSnackBar(SnackBar(content: Text('Đã lưu cây $code')));
-  }
-}
+/// Mở màn Thêm cây. Màn đó tự báo mã cây vừa lưu (tấm "Đã lưu").
+Future<void> addPlantAndReport(BuildContext context) => openPlantForm(context);

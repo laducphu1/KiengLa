@@ -4,7 +4,9 @@ import 'package:kieng_la/app/app.dart';
 import 'package:kieng_la/app/env.dart';
 import 'package:kieng_la/data/in_memory/in_memory_backend.dart';
 import 'package:kieng_la/domain/models/settings.dart';
+import 'package:kieng_la/domain/models/geometry.dart';
 import 'package:kieng_la/domain/models/plant.dart';
+import 'package:kieng_la/domain/models/space.dart';
 import 'package:kieng_la/domain/repositories/repositories.dart';
 
 import 'fakes.dart';
@@ -63,20 +65,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(_appBarTitle('Thêm cây'), findsOneWidget);
 
-    final save = find.widgetWithText(FilledButton, 'Lưu');
+    final save = find.byKey(const Key('save'));
     expect(tester.widget<FilledButton>(save).onPressed, isNull,
         reason: 'chưa có ảnh và tên thì chưa lưu được');
+    expect(find.text('Cần ảnh và tên dòng để lưu'), findsOneWidget);
+    expect(find.textContaining('Mã sẽ là'), findsOneWidget);
+    expect(find.byKey(const Key('place-later')), findsNothing, reason: 'chưa có không gian nào');
 
-    await tester.tap(find.byKey(const Key('photo-field')));
+    await tester.tap(find.byKey(const Key('photo-gallery')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Chọn từ thư viện'));
-    await tester.pumpAndSettle();
+    expect(find.text('Cần tên dòng để lưu'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('cultivar-field')), 'Anthurium clarinervium');
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('save-hint')), findsNothing);
 
     await tester.tap(save);
     await tester.pumpAndSettle();
-    expect(find.text('Đã lưu cây KL-0001'), findsOneWidget);
+    expect(find.text('Đã lưu Anthurium clarinervium'), findsOneWidget);
+    expect(find.text('KL-0001'), findsOneWidget);
+    expect(find.text('Chưa đặt chỗ · đặt trong Không gian sau'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('saved-done')));
+    await tester.pumpAndSettle();
 
     await openCollection(tester);
     expect(find.text('Anthurium clarinervium'), findsOneWidget);
@@ -102,6 +111,7 @@ void main() {
 
     await tester.enterText(find.byKey(const Key('cultivar-field')), 'anth');
     await tester.pumpAndSettle();
+    expect(find.text('Đang có 1 cây'), findsOneWidget);
     await tester.tap(find.text('Anthurium clarinervium').last);
     await tester.pumpAndSettle();
     final field = tester.widget<TextField>(find.byKey(const Key('cultivar-field')));
@@ -171,10 +181,69 @@ void main() {
     await tester.pumpAndSettle();
     expect(_appBarTitle('Sửa cây'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('cultivar-field')), 'Anthurium warocqueanum');
-    await tester.tap(find.widgetWithText(FilledButton, 'Lưu'));
+    expect(find.text('Mã KL-0001 · không đổi khi sửa'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Lưu thay đổi'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('KL-0001 ·'), findsOneWidget);
     expect(find.text('Anthurium warocqueanum'), findsOneWidget);
+  });
+
+  testWidgets('thêm cây vào vùng đã chọn, rồi "Thêm cây khác" giữ ngày và chỗ', (tester) async {
+    await repos.spaces.save(const Space(
+      id: 's1',
+      name: 'Ban công',
+      defaultCondition: ZoneCondition.rainExposed,
+      zones: [
+        Zone(
+          id: 'z1',
+          name: 'Mái che',
+          condition: ZoneCondition.covered,
+          rect: NormalizedRect(left: 0, top: 0, width: 0.5, height: 1),
+        ),
+      ],
+    ));
+    await launch(tester);
+    await tester.tap(find.byIcon(Icons.add_circle_outline));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ban công · Hứng mưa'), findsOneWidget, reason: 'phần còn lại của không gian');
+    await tester.tap(find.byKey(const Key('photo-gallery')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('cultivar-field')), 'Monstera');
+    await tester.tap(find.byKey(const Key('date-yesterday')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('place-s1-z1')));
+    await tester.tap(find.byKey(const Key('place-s1-z1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('save')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Đặt ở Ban công · Mái che'), findsOneWidget);
+    final saved = (await repos.plants.watchAll().first).single;
+    expect((saved.placement as OnMap).spaceId, 's1');
+
+    await tester.tap(find.byKey(const Key('saved-another')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('photo-gallery')), findsOneWidget, reason: 'ảnh đã xoá');
+    final field = tester.widget<TextField>(find.byKey(const Key('cultivar-field')));
+    expect(field.controller!.text, '');
+    expect(tester.widget<ChoiceChip>(find.byKey(const Key('date-yesterday'))).selected, isTrue);
+    expect(tester.widget<ChoiceChip>(find.byKey(const Key('place-s1-z1'))).selected, isTrue);
+    await tester.scrollUntilVisible(find.byKey(const Key('next-code')), 200,
+        scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first);
+    expect(find.textContaining('KL-0002'), findsOneWidget);
+
+    // Xem hồ sơ cây vừa lưu thay cho biểu mẫu.
+    await tester.tap(find.byKey(const Key('photo-gallery')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('cultivar-field')), 'Alocasia');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('save')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('saved-view')));
+    await tester.pumpAndSettle();
+    expect(find.text('Alocasia'), findsOneWidget);
+    expect(find.textContaining('KL-0002 ·'), findsOneWidget);
   });
 }
