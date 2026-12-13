@@ -21,7 +21,9 @@ class UserSettings extends Equatable {
     this.digestHour = 17,
     this.digestMinute = 0,
     this.onboardingDone = false,
+    this.defaultFertilizeDays = 14,
   })  : assert(digestHour >= 0 && digestHour < 24),
+        assert(defaultFertilizeDays >= 1 && defaultFertilizeDays <= 365),
         assert(digestMinute >= 0 && digestMinute < 60);
 
   final City city;
@@ -33,19 +35,24 @@ class UserSettings extends Equatable {
   /// Đã qua màn thiết lập lần đầu (S6) chưa.
   final bool onboardingDone;
 
+  /// Chu kỳ bón cho cây không có chu kỳ riêng và không ở vùng có chu kỳ.
+  final int defaultFertilizeDays;
+
   UserSettings copyWith({
     City? city,
     int? digestHour,
     int? digestMinute,
     bool? onboardingDone,
+    int? defaultFertilizeDays,
   }) =>
       UserSettings(
         city: city ?? this.city,
         digestHour: digestHour ?? this.digestHour,
         digestMinute: digestMinute ?? this.digestMinute,
         onboardingDone: onboardingDone ?? this.onboardingDone,
+        defaultFertilizeDays: defaultFertilizeDays ?? this.defaultFertilizeDays,
       );
 
   @override
-  List<Object?> get props => [city, digestHour, digestMinute, onboardingDone];
+  List<Object?> get props => [city, digestHour, digestMinute, onboardingDone, defaultFertilizeDays];
 }

@@ -160,7 +160,7 @@ class _FertilizeCard extends StatelessWidget {
       context,
       title: 'Chu kỳ bón phân của ${plant.cultivarName}',
       current: status.source == IntervalSource.plant ? status.intervalDays : null,
-      inheritedLabel: zoneDays != null ? 'Theo vùng ($zoneDays ngày)' : 'Mặc định (14 ngày)',
+      inheritedLabel: zoneDays != null ? 'Theo vùng ($zoneDays ngày)' : 'Mặc định (${overview.defaultFertilizeDays} ngày)',
     );
     if (choice == null) return;
     await cubit.setFertilizeInterval(PlantTarget(plant.id), choice.days);

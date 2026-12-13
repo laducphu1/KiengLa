@@ -105,6 +105,7 @@ class CareOverview {
         _schedules = schedules,
         _fertilizerTypes = {for (final f in fertilizerTypes) f.id: f},
         today = dateOnly(today),
+        defaultFertilizeDays = calculator.defaultFertilizeIntervalDays,
         _resolver = LocationResolver(spaces: spaces, shelves: shelves) {
     fertilize = calculator.statuses(
       taskType: CareTaskType.fertilize,
@@ -125,6 +126,9 @@ class CareOverview {
 
   /// Thời tiết của thành phố người dùng; null khi chưa có dữ liệu.
   final WeatherSnapshot? weather;
+
+  /// Chu kỳ bón mặc định của người dùng (Cài đặt).
+  final int defaultFertilizeDays;
 
   /// Trạng thái bón phân của mọi cây đang nuôi.
   late final Map<String, PlantCareStatus> fertilize;

@@ -43,7 +43,7 @@ export function dueTasks(data: CareData, today: string, taskType: CareTaskType =
     const interval =
       byPlant.get(plant.id) ??
       (zoneId ? byZone.get(zoneId) : undefined) ??
-      (taskType === 'fertilize' ? DEFAULT_FERTILIZE_DAYS : undefined);
+      (taskType === 'fertilize' ? (data.defaultFertilizeDays ?? DEFAULT_FERTILIZE_DAYS) : undefined);
     if (interval === undefined) continue;
     const last = lastDone.get(plant.id);
     const due = last === undefined ? today : addDays(dateOf(last), interval);

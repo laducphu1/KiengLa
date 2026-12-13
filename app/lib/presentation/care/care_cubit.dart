@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/logic/care_overview.dart';
+import '../../domain/logic/due_calculator.dart';
 import '../../domain/logic/dates.dart';
 import '../../domain/logic/ids.dart';
 import '../../domain/models/care.dart';
@@ -25,6 +26,7 @@ class CareState extends Equatable {
     this.fertilizerTypes = const [],
     this.weather,
     this.city = City.hue,
+    this.defaultFertilizeDays = 14,
   });
 
   final DateTime today;
@@ -37,6 +39,7 @@ class CareState extends Equatable {
   final List<FertilizerType> fertilizerTypes;
   final WeatherSnapshot? weather;
   final City city;
+  final int defaultFertilizeDays;
 
   /// Tính một lần cho mỗi trạng thái; mọi màn hình đọc chung.
   late final CareOverview overview = CareOverview(
@@ -48,6 +51,7 @@ class CareState extends Equatable {
     fertilizerTypes: fertilizerTypes,
     today: today,
     weather: weather,
+    calculator: DueCalculator(defaultFertilizeIntervalDays: defaultFertilizeDays),
   );
 
   CareState copyWith({
@@ -61,6 +65,7 @@ class CareState extends Equatable {
     List<FertilizerType>? fertilizerTypes,
     WeatherSnapshot? Function()? weather,
     City? city,
+    int? defaultFertilizeDays,
   }) =>
       CareState(
         today: today ?? this.today,
@@ -73,11 +78,12 @@ class CareState extends Equatable {
         fertilizerTypes: fertilizerTypes ?? this.fertilizerTypes,
         weather: weather == null ? this.weather : weather(),
         city: city ?? this.city,
+        defaultFertilizeDays: defaultFertilizeDays ?? this.defaultFertilizeDays,
       );
 
   @override
   List<Object?> get props =>
-      [today, loaded, plants, spaces, shelves, events, schedules, fertilizerTypes, weather, city];
+      [today, loaded, plants, spaces, shelves, events, schedules, fertilizerTypes, weather, city, defaultFertilizeDays];
 }
 
 /// Ghi việc chăm sóc, lịch chu kỳ và loại phân; dùng chung cho cả ứng dụng.
@@ -108,6 +114,11 @@ class CareCubit extends Cubit<CareState> {
       _repos.shelves.watchAll().listen((v) => emit(state.copyWith(shelves: v))),
       _repos.schedules.watchAll().listen((v) => emit(state.copyWith(schedules: v))),
       _repos.fertilizerTypes.watchAll().listen((v) => emit(state.copyWith(fertilizerTypes: v))),
+      _repos.settings
+          .watch()
+          .map((s) => s.defaultFertilizeDays)
+          .distinct()
+          .listen((d) => emit(state.copyWith(defaultFertilizeDays: d))),
       // Đổi thành phố thì theo dõi thời tiết của thành phố mới.
       _repos.settings.watch().map((s) => s.city).distinct().listen((city) {
         emit(state.copyWith(city: city, weather: () => null));

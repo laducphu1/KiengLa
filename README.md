@@ -70,7 +70,7 @@ Máy chỉ có Java 17 thì chạy tạm bằng CLI v13:
 ## Kiểm tra tiêu chí "Xong khi" của M0
 
 1. Cấu hình Firebase dev, chạy trên iPhone và máy Android.
-2. Vào **Cài đặt > Chẩn đoán**: thấy "Firebase (dev)" và một ID người dùng ẩn danh.
+2. Vào **Cài đặt › Bản dev › Chẩn đoán**: thấy "Firebase (dev)" và một ID người dùng ẩn danh.
 3. Bật chế độ máy bay, bấm **Ghi bản ghi thử**: số đếm tăng ngay.
 4. Tắt chế độ máy bay: bản ghi xuất hiện trong Firestore Console.
 
@@ -121,7 +121,8 @@ Chưa đo: độ mượt khi kéo thả với 50 cây trên máy thật.
 - **Hoàn tác 5 giây** sau mỗi lần ghi (thông báo tự tắt, bản ghi được giữ).
 - **Giữ lâu nút Xong:** chọn ngày (hôm nay, hôm qua, ngày khác trong 1 năm) để ghi bù, chọn hoặc
   tạo loại phân, thêm ghi chú. Lần sau mặc định dùng loại phân của lần bón gần nhất.
-- **Chu kỳ:** mặc định 14 ngày; đặt riêng cho cây (Hồ sơ cây) hoặc cho vùng (Không gian › Sửa
+- **Chu kỳ:** mặc định 14 ngày, đổi được trong Cài đặt (lưu ở `users/{uid}.defaultFertilizeDays`,
+  Cloud Functions đọc cùng trường khi dựng bản tin); đặt riêng cho cây (Hồ sơ cây) hoặc cho vùng (Không gian › Sửa
   vùng › chạm vùng). Ưu tiên: cây > vùng > mặc định. Cây chưa bón lần nào coi như đến hạn hôm nay.
 - **Hồ sơ cây (S3):** hạn bón, nút ghi nhanh Tưới/Bón phân/Phun thuốc/Thay chậu/Ghi chú, nhật ký
   mới nhất trước, xoá ghi chép (bản ghi nhóm thì xoá cho cả nhóm, có hỏi lại).
@@ -131,7 +132,7 @@ Chưa đo: độ mượt khi kéo thả với 50 cây trên máy thật.
 - Quy tắc Firestore: loại việc phải hợp lệ; lịch 1–365 ngày, đích là cây hoặc vùng; loại phân phải
   có tên (12 test quy tắc).
 
-Chưa làm/chưa đo: chỉnh chu kỳ mặc định 14 ngày trong Cài đặt; nhật ký đọc toàn bộ bản ghi (ổn với
+Chưa làm/chưa đo: nhật ký đọc toàn bộ bản ghi (ổn với
 vài trăm bản ghi/năm, cần phân trang khi lớn hơn); chưa thử ghi khi mất mạng trên Firebase thật.
 
 ## M4: bản tin và thời tiết
@@ -169,8 +170,12 @@ npm run backtest -- 2025-09-01 2026-12-05 # chạy lại quy tắc trên dữ li
   với vùng của người dùng.
 - **Thông báo:** thẻ "Nhận bản tin lúc 17:00 · Bật" trên S1 (chưa hỏi quyền lúc thiết lập lần đầu);
   thiết bị lưu ở `users/{uid}/devices/{FID}`. Chạm thông báo mở tab Hôm nay.
-- **Cài đặt:** đổi giờ bản tin, thành phố, bật thông báo. Bản dev có "Thời tiết mẫu" (mưa lớn, nắng
-  nóng, giữa đợt mưa, bình thường, không có dữ liệu) để thử S1 khi chưa có Cloud Functions.
+- **Cài đặt (S7):** bốn nhóm Bản tin hằng ngày (thông báo, giờ, thành phố, xem trước việc hôm nay),
+  Chăm sóc (loại phân, chu kỳ bón mặc định), Dữ liệu (tài khoản ẩn danh, đồng bộ, ảnh chờ tải lên),
+  Về ứng dụng. Thông báo bị từ chối thì có thẻ hướng dẫn kèm nút mở Cài đặt điện thoại (kênh
+  `kiengla/system` trong `AppDelegate.swift` và `MainActivity.kt`). Bản dev có trang Chẩn đoán riêng
+  với "Cây mẫu", "Thời tiết mẫu" (mưa lớn, nắng nóng, giữa đợt mưa, bình thường, không có dữ liệu)
+  và bản ghi thử đồng bộ.
 - Lời khuyên có `remind: false` (giữa đợt, hôm nay không nhắc) chỉ hiện một dòng trên thẻ thời tiết,
   không tạo việc; vẫn dùng cho ghi chú bón phân. Bộ quy tắc v1 không có trường này thì coi như nhắc.
 

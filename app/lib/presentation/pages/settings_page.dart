@@ -2,379 +2,532 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../app/env.dart';
-import '../../domain/logic/ids.dart';
-import '../../domain/logic/location_resolver.dart';
-import '../../domain/logic/plant_code.dart';
-import '../../domain/models/care.dart';
-import '../../domain/models/geometry.dart';
-import '../../domain/models/plant.dart';
-import '../../domain/models/space.dart';
-import '../../domain/repositories/repositories.dart';
+import '../../app/version.dart';
 import '../../data/in_memory/in_memory_backend.dart';
+import '../../data/platform/system_settings.dart';
 import '../../domain/models/settings.dart';
-import '../../domain/models/weather.dart';
+import '../../domain/repositories/repositories.dart';
 import '../care/care_cubit.dart';
+import '../care/care_widgets.dart';
 import '../care/fertilizer_types_page.dart';
 import '../session/session_cubit.dart';
+import 'diagnostics_page.dart';
 
-/// Ghi chú đánh dấu bản ghi do mục chẩn đoán tạo, để đếm và lọc riêng.
-const diagnosticNote = 'Bản ghi thử M0';
-
-/// S7 Cài đặt. Ở bản dev có thêm mục chẩn đoán để kiểm tra tiêu chí "Xong khi"
-/// của M0: ghi một bản ghi khi mất mạng, rồi thấy nó đồng bộ khi có mạng.
-class SettingsPage extends StatelessWidget {
+/// S7 Cài đặt: bản tin, chăm sóc, dữ liệu, về ứng dụng (và Chẩn đoán ở bản dev).
+class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final env = context.read<AppEnv>();
-    return Scaffold(
-      appBar: AppBar(title: const Text('Cài đặt')),
-      body: ListView(
-        children: [
-          ListTile(
-            key: const Key('settings-fertilizers'),
-            leading: const Icon(Icons.eco_outlined),
-            title: const Text('Loại phân bón'),
-            subtitle: Text(_fertilizerSummary(context)),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => openFertilizerTypes(context),
-          ),
-          const ListTile(
-            leading: Icon(Icons.event_repeat),
-            title: Text('Chu kỳ bón phân mặc định: 14 ngày'),
-            subtitle: Text('Đổi cho từng vùng (Không gian › chạm vào vùng) hoặc từng cây (Hồ sơ cây).'),
-          ),
-          const DigestSettings(),
-          if (env.isDev) const _Diagnostics(),
-        ],
-      ),
-    );
-  }
-
-  String _fertilizerSummary(BuildContext context) {
-    final state = context.watch<CareCubit>().state;
-    final n = state.fertilizerTypes.length;
-    if (n == 0) return 'Chưa có loại nào';
-    final last = state.overview.lastFertilizer?.name;
-    return last == null ? '$n loại' : '$n loại · đang dùng $last';
-  }
+  State<SettingsPage> createState() => _SettingsPageState();
 }
 
-class _Diagnostics extends StatelessWidget {
-  const _Diagnostics();
-
-  @override
-  Widget build(BuildContext context) {
-    final env = context.read<AppEnv>();
-    final backend = context.read<Backend>();
-    final session = context.watch<SessionCubit>().state;
-    final repos = context.read<Repositories>();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Divider(),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: Text('Chẩn đoán (chỉ bản dev)',
-              style: Theme.of(context).textTheme.titleSmall),
-        ),
-        ListTile(title: const Text('Môi trường'), subtitle: Text(env.name)),
-        ListTile(title: const Text('Nơi lưu dữ liệu'), subtitle: Text(backend.label)),
-        if (session case SessionReady(:final userId, :final isAnonymous))
-          ListTile(
-            title: const Text('Người dùng'),
-            subtitle: Text('$userId${isAnonymous ? ' (ẩn danh)' : ''}'),
-          ),
-        StreamBuilder<int>(
-          stream: repos.photos.watchPendingUploads(),
-          builder: (context, snap) => ListTile(
-            title: const Text('Ảnh chờ tải lên'),
-            subtitle: Text('${snap.data ?? 0} tệp'),
-          ),
-        ),
-        ListTile(
-          title: const Text('Cây mẫu để thử'),
-          subtitle: const Text(
-              '4 cây không ảnh: 2 ở vùng mái che đầu tiên, 1 ở phần còn lại, 1 chưa đặt; một cây đã bón 20 ngày trước.'),
-          trailing: FilledButton.tonal(
-            key: const Key('seed-demo'),
-            onPressed: () => _seedDemo(context),
-            child: const Text('Thêm'),
-          ),
-        ),
-        if (backend is InMemoryBackend) _SampleWeather(backend: backend),
-        StreamBuilder<List<CareEvent>>(
-          stream: repos.careEvents.watchAll(),
-          builder: (context, snap) {
-            final count = (snap.data ?? const <CareEvent>[])
-                .where((e) => e.note == diagnosticNote)
-                .length;
-            return ListTile(
-              title: Text('Đã có $count bản ghi thử'),
-              subtitle: const Text(
-                  'Bật chế độ máy bay, ghi thử, rồi tắt chế độ máy bay để kiểm tra đồng bộ.'),
-              trailing: FilledButton.tonal(
-                onPressed: () => repos.careEvents.save(CareEvent(
-                  id: newId(),
-                  type: CareTaskType.note,
-                  occurredAt: DateTime.now(),
-                  plantIds: const [],
-                  note: diagnosticNote,
-                )),
-                child: const Text('Ghi bản ghi thử'),
-              ),
-            );
-          },
-        ),
-      ],
-    );
-  }
-}
-
-/// Tạo nhanh vài cây để thử nhắc bón phân (chỉ bản dev).
-Future<void> _seedDemo(BuildContext context) async {
-  final repos = context.read<Repositories>();
-  final messenger = ScaffoldMessenger.of(context);
-  final plants = await repos.plants.watchAll().first;
-  final spaces = await repos.spaces.watchAll().first;
-  final space = spaces.firstOrNull;
-  final covered = space?.zones.where((z) => z.condition == ZoneCondition.covered).firstOrNull;
-
-  NormalizedPoint? outside() {
-    if (space == null) return null;
-    for (final p in const [NormalizedPoint(0.85, 0.5), NormalizedPoint(0.5, 0.85), NormalizedPoint(0.15, 0.15)]) {
-      if (LocationResolver.zoneAt(space, p) == null) return p;
-    }
-    return null;
-  }
-
-  final inZone = covered?.rect;
-  final spots = <PlantPlacement>[
-    if (space != null && inZone != null) ...[
-      OnMap(spaceId: space.id, point: NormalizedPoint(inZone.left + inZone.width * 0.3, inZone.top + inZone.height * 0.4)),
-      OnMap(spaceId: space.id, point: NormalizedPoint(inZone.left + inZone.width * 0.7, inZone.top + inZone.height * 0.6)),
-    ] else ...[const Unplaced(), const Unplaced()],
-    if (outside() case final p?) OnMap(spaceId: space!.id, point: p) else const Unplaced(),
-    const Unplaced(),
-  ];
-  const names = ['Anthurium clarinervium', 'Philodendron gloriosum', 'Monstera adansonii', 'Alocasia zebrina'];
-  final ids = <String>[];
-  final codes = [for (final p in plants) p.code];
-  for (var i = 0; i < names.length; i++) {
-    final code = nextPlantCode(codes);
-    codes.add(code);
-    final id = newId();
-    ids.add(id);
-    await repos.plants.save(Plant(
-      id: id,
-      code: code,
-      cultivarName: names[i],
-      purchaseDate: DateTime(2026, 3 + i, 12),
-      placement: spots[i],
-    ));
-  }
-  await repos.careEvents.save(CareEvent(
-    id: newId(),
-    type: CareTaskType.fertilize,
-    occurredAt: DateTime.now().subtract(const Duration(days: 20)),
-    plantIds: [ids[2]],
-  ));
-  messenger.showSnackBar(const SnackBar(content: Text('Đã thêm 4 cây mẫu')));
-}
-
-/// Giờ bản tin, thành phố, thông báo (S7, FR4.1, FR4.3).
-class DigestSettings extends StatefulWidget {
-  const DigestSettings({super.key});
-
-  @override
-  State<DigestSettings> createState() => _DigestSettingsState();
-}
-
-class _DigestSettingsState extends State<DigestSettings> {
+class _SettingsPageState extends State<SettingsPage>
+    with WidgetsBindingObserver {
   late final Repositories _repos = context.read<Repositories>();
   late final Stream<UserSettings> _settings = _repos.settings.watch();
+  late final Stream<int> _pendingPhotos = _repos.photos.watchPendingUploads();
+
+  /// Quyền thông báo: null là chưa hỏi.
   bool? _granted;
 
   @override
   void initState() {
     super.initState();
-    _repos.notifications.permissionGranted().then((v) {
-      if (mounted) setState(() => _granted = v);
-    });
+    WidgetsBinding.instance.addObserver(this);
+    _checkPermission();
   }
 
   @override
-  Widget build(BuildContext context) => StreamBuilder<UserSettings>(
-        stream: _settings,
-        builder: (context, snap) {
-          final s = snap.data;
-          if (s == null) return const SizedBox.shrink();
-          final time = '${s.digestHour.toString().padLeft(2, '0')}:${s.digestMinute.toString().padLeft(2, '0')}';
-          return Column(children: [
-            ListTile(
-              key: const Key('settings-digest-time'),
-              leading: const Icon(Icons.schedule),
-              title: const Text('Giờ nhận bản tin'),
-              subtitle: Text('$time · chỉ gửi khi có việc'),
-              onTap: () async {
-                final picked = await showTimePicker(
-                  context: context,
-                  initialTime: TimeOfDay(hour: s.digestHour, minute: s.digestMinute),
-                  helpText: 'Giờ nhận bản tin',
-                );
-                if (picked != null) {
-                  await _repos.settings.save(s.copyWith(digestHour: picked.hour, digestMinute: picked.minute));
-                }
-              },
-            ),
-            ListTile(
-              key: const Key('settings-city'),
-              leading: const Icon(Icons.location_city),
-              title: const Text('Thành phố'),
-              subtitle: Text(s.city.hasWeatherRules ? s.city.label : '${s.city.label} · chưa có lời khuyên thời tiết'),
-              onTap: () async {
-                final picked = await showDialog<City>(
-                  context: context,
-                  builder: (context) => SimpleDialog(
-                    title: const Text('Thành phố'),
-                    children: [
-                      for (final c in City.values)
-                        SimpleDialogOption(
-                          onPressed: () => Navigator.pop(context, c),
-                          child: Text(c == s.city ? '${c.label} ✓' : c.label),
-                        ),
-                    ],
-                  ),
-                );
-                if (picked != null) await _repos.settings.save(s.copyWith(city: picked));
-              },
-            ),
-            ListTile(
-              key: const Key('settings-notifications'),
-              leading: const Icon(Icons.notifications_outlined),
-              title: const Text('Thông báo bản tin'),
-              subtitle: Text(switch (_granted) {
-                true => 'Đang bật',
-                false => 'Đang tắt. Bật lại trong Cài đặt của điện thoại.',
-                null => 'Chưa bật',
-              }),
-              trailing: _granted == null
-                  ? FilledButton.tonal(
-                      onPressed: () async {
-                        final ok = await _repos.notifications.enable();
-                        if (mounted) setState(() => _granted = ok);
-                      },
-                      child: const Text('Bật'),
-                    )
-                  : null,
-            ),
-          ]);
-        },
-      );
-}
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
 
-/// Thời tiết mẫu để thử S1 khi chưa có Cloud Functions (chỉ bản dev chạy trong bộ nhớ).
-class _SampleWeather extends StatelessWidget {
-  const _SampleWeather({required this.backend});
+  // Quay lại từ Cài đặt điện thoại: đọc lại quyền để thẻ cảnh báo tự biến mất.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _checkPermission();
+  }
 
-  final InMemoryBackend backend;
-
-  static const _rain = {
-    ZoneCondition.rainExposed: 'Kiểm tra lỗ thoát, bỏ nước đĩa lót, che mặt đất nếu mưa dài; không tưới',
-    ZoneCondition.covered: 'Vẫn tưới theo nhu cầu, lượng ít hơn ngày nắng',
-  };
-  static const _heat = {
-    ZoneCondition.rainExposed: 'Tưới sáng sớm hoặc chiều mát, có thể 2 lần/ngày',
-    ZoneCondition.covered: 'Tưới thường xuyên hơn, chậu nhỏ ưu tiên',
-    ZoneCondition.indoor: 'Tăng độ ẩm cho kiểng lá',
-  };
+  Future<void> _checkPermission() async {
+    final v = await _repos.notifications.permissionGranted();
+    if (mounted) setState(() => _granted = v);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
-    void set(WeatherSnapshot? w) {
-      backend.weather.set(City.hue, w);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đã đặt thời tiết mẫu cho Huế')));
-    }
+    final env = context.read<AppEnv>();
+    final care = context.watch<CareCubit>().state;
+    final alive = care.plants.where((p) => p.isAlive).length;
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    return StreamBuilder<UserSettings>(
+      stream: _settings,
+      builder: (context, snap) {
+        final s = snap.data;
+        return Scaffold(
+          appBar: AppBar(
+            toolbarHeight: 76,
+            centerTitle: false,
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Cài đặt',
+                  style: text.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                if (s != null)
+                  Text(
+                    'Bản tin ${_time(s)} · ${s.city.label} · $alive cây',
+                    key: const Key('settings-summary'),
+                    style: text.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          body: s == null
+              ? const SizedBox.shrink()
+              : ListView(
+                  padding: const EdgeInsets.only(bottom: 24),
+                  children: [
+                    if (_granted == false) _NotificationsOff(time: _time(s)),
+                    _digestSection(context, s),
+                    _careSection(context, care, s),
+                    _dataSection(context),
+                    _Section(
+                      title: 'Về ứng dụng',
+                      children: [
+                        _Row(
+                          icon: Icons.info_outline,
+                          title: 'Kiểng lá $appVersion',
+                          subtitle: 'Lời khuyên mưa nắng hiện có cho Huế',
+                        ),
+                      ],
+                    ),
+                    if (env.isDev)
+                      _Section(
+                        title: 'Bản dev',
+                        children: [
+                          _Row(
+                            key: const Key('settings-diagnostics'),
+                            icon: Icons.code,
+                            title: 'Chẩn đoán',
+                            subtitle:
+                                'Cây mẫu, thời tiết mẫu, kiểm tra đồng bộ',
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const DiagnosticsPage(),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+        );
+      },
+    );
+  }
 
+  static String _time(UserSettings s) =>
+      '${s.digestHour.toString().padLeft(2, '0')}:${s.digestMinute.toString().padLeft(2, '0')}';
+
+  Widget _digestSection(BuildContext context, UserSettings s) {
+    final care = context.read<CareCubit>();
+    final o = care.state.overview;
+    final due = o.dueFertilize.length;
+    final advice = {for (final t in o.weatherTasks(care.now())) t.advice.title};
+    final parts = [
+      if (due > 0) '$due cây đến hạn bón',
+      if (advice.isNotEmpty) 'lời khuyên ${advice.join(', ')}',
+    ];
+    final preview = parts.isEmpty
+        ? 'Hôm nay chưa có việc, nên chưa có bản tin.'
+        : 'Hôm nay: ${parts.join(' · ')}.';
+    return _Section(
+      title: 'Bản tin hằng ngày',
+      footer: s.city.hasWeatherRules
+          ? preview
+          : 'Bón phân vẫn nhắc theo lịch. Lời khuyên mưa nắng hiện chỉ có cho Huế.',
+      children: [
+        _Row(
+          key: const Key('settings-notifications'),
+          icon: _granted == false
+              ? Icons.notifications_off_outlined
+              : Icons.notifications_outlined,
+          title: 'Thông báo',
+          subtitle: switch (_granted) {
+            true => 'Đang bật',
+            false => 'Đang tắt',
+            null => 'Chưa bật',
+          },
+          trailing: _granted == null
+              ? FilledButton.tonal(
+                  key: const Key('enable-notifications-settings'),
+                  onPressed: () async {
+                    final ok = await _repos.notifications.enable();
+                    if (mounted) setState(() => _granted = ok);
+                  },
+                  child: const Text('Bật'),
+                )
+              : null,
+        ),
+        _Row(
+          key: const Key('settings-digest-time'),
+          icon: Icons.schedule,
+          title: 'Giờ nhận',
+          subtitle: 'Chỉ gửi khi có việc',
+          value: _time(s),
+          onTap: () async {
+            final picked = await showTimePicker(
+              context: context,
+              initialTime: TimeOfDay(
+                hour: s.digestHour,
+                minute: s.digestMinute,
+              ),
+              helpText: 'Giờ nhận bản tin',
+            );
+            if (picked != null) {
+              await _repos.settings.save(
+                s.copyWith(
+                  digestHour: picked.hour,
+                  digestMinute: picked.minute,
+                ),
+              );
+            }
+          },
+        ),
+        _Row(
+          key: const Key('settings-city'),
+          icon: Icons.location_city,
+          title: 'Thành phố',
+          subtitle: s.city.hasWeatherRules
+              ? 'Có lời khuyên mưa nắng'
+              : 'Chưa có lời khuyên mưa nắng',
+          value: s.city.label,
+          onTap: () async {
+            final picked = await _pickCity(context, s.city);
+            if (picked != null && picked != s.city) {
+              await _repos.settings.save(s.copyWith(city: picked));
+            }
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _careSection(BuildContext context, CareState care, UserSettings s) {
+    final n = care.fertilizerTypes.length;
+    final last = care.overview.lastFertilizer?.name;
+    return _Section(
+      title: 'Chăm sóc',
+      footer:
+          'Chu kỳ riêng đặt ở Không gian (chạm vào vùng) hoặc Hồ sơ cây (Đổi chu kỳ).',
+      children: [
+        _Row(
+          key: const Key('settings-fertilizers'),
+          icon: Icons.eco_outlined,
+          title: 'Loại phân bón',
+          subtitle: n == 0
+              ? 'Chưa có loại nào'
+              : (last == null ? '$n loại' : '$n loại · đang dùng $last'),
+          onTap: () => openFertilizerTypes(context),
+        ),
+        _Row(
+          key: const Key('settings-default-interval'),
+          icon: Icons.event_repeat,
+          title: 'Chu kỳ bón mặc định',
+          subtitle: 'Cho cây chưa có chu kỳ riêng',
+          value: '${s.defaultFertilizeDays} ngày',
+          onTap: () async {
+            final choice = await showIntervalDialog(
+              context,
+              title: 'Chu kỳ bón phân mặc định',
+              current: s.defaultFertilizeDays,
+              inheritedLabel: null,
+            );
+            final days = choice?.days;
+            if (days != null && days != s.defaultFertilizeDays) {
+              await _repos.settings.save(
+                s.copyWith(defaultFertilizeDays: days),
+              );
+            }
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _dataSection(BuildContext context) {
+    final backend = context.read<Backend>();
+    final session = context.watch<SessionCubit>().state;
+    final anonymous = session is SessionReady && session.isAnonymous;
+    return StreamBuilder<int>(
+      stream: _pendingPhotos,
+      builder: (context, snap) {
+        final pending = snap.data ?? 0;
+        final where = backend is InMemoryBackend
+            ? backend.label
+            : 'Tự đồng bộ lên đám mây khi có mạng';
+        return _Section(
+          title: 'Dữ liệu',
+          footer: anonymous
+              ? 'Gỡ ứng dụng hoặc đổi máy là mất dữ liệu, vì tài khoản ẩn danh chỉ gắn với máy này.'
+              : null,
+          children: [
+            _Row(
+              icon: Icons.person_outline,
+              title: 'Tài khoản',
+              subtitle: anonymous ? 'Ẩn danh, gắn với máy này' : 'Đã đăng nhập',
+            ),
+            _Row(
+              key: const Key('settings-sync'),
+              icon: Icons.cloud_done_outlined,
+              title: 'Đồng bộ',
+              subtitle: pending == 0
+                  ? where
+                  : '$where · $pending ảnh đang chờ tải lên',
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Bảng chọn thành phố, mỗi thành phố nói rõ có lời khuyên thời tiết hay không.
+Future<City?> _pickCity(
+  BuildContext context,
+  City current,
+) => showModalBottomSheet<City>(
+  context: context,
+  showDragHandle: true,
+  // Bốn thành phố có dòng mô tả cao hơn nửa màn hình nhỏ: cho cao hơn và cuộn được.
+  isScrollControlled: true,
+  builder: (context) {
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    return SafeArea(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Text(
+                'Thành phố',
+                style: text.titleLarge?.copyWith(fontSize: 22, height: 28 / 22),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 4, 24, 8),
+              child: Text(
+                'Dùng để lấy dự báo thời tiết cho bản tin.',
+                style: text.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+            RadioGroup<City>(
+              groupValue: current,
+              onChanged: (c) => Navigator.pop(context, c),
+              child: Column(
+                children: [
+                  for (final c in City.values)
+                    RadioListTile<City>(
+                      key: Key('city-${c.name}'),
+                      value: c,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                      ),
+                      title: Text(c.label),
+                      subtitle: Text(
+                        c.hasWeatherRules
+                            ? 'Có lời khuyên mưa nắng'
+                            : 'Chưa có lời khuyên thời tiết; vẫn nhắc bón theo lịch',
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  },
+);
+
+/// Thông báo bị từ chối: ứng dụng không tự hỏi lại được, chỉ dẫn sang Cài đặt điện thoại.
+class _NotificationsOff extends StatelessWidget {
+  const _NotificationsOff({required this.time});
+
+  final String time;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      key: const Key('notifications-off'),
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.notifications_off_outlined,
+            color: scheme.onSurfaceVariant,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Thông báo đang tắt', style: text.titleMedium),
+                const SizedBox(height: 4),
+                Text(
+                  'Bản tin $time sẽ không đến. Ứng dụng không tự bật lại được, '
+                  'bạn bật trong Cài đặt của điện thoại.',
+                  style: text.bodyMedium,
+                ),
+                const SizedBox(height: 12),
+                FilledButton(
+                  key: const Key('open-phone-settings'),
+                  onPressed: () async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    if (!await openPhoneSettings()) {
+                      messenger.showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Không mở được. Vào Cài đặt › Kiểng lá › Thông báo trên điện thoại.',
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                  child: const Text('Mở Cài đặt điện thoại'),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Nhóm cài đặt: tiêu đề màu chính, các dòng trong một thẻ bo góc, chú thích dưới.
+class _Section extends StatelessWidget {
+  const _Section({required this.title, required this.children, this.footer});
+
+  final String title;
+  final List<Widget> children;
+  final String? footer;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 16, bottom: 8),
+            child: Text(
+              title,
+              style: text.titleSmall?.copyWith(color: scheme.primary),
+            ),
+          ),
+          Material(
+            color: scheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(12),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (final (i, c) in children.indexed) ...[
+                  if (i > 0) Divider(height: 1, color: scheme.outlineVariant),
+                  c,
+                ],
+              ],
+            ),
+          ),
+          if (footer != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Text(
+                footer!,
+                key: Key('footer-$title'),
+                style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Row extends StatelessWidget {
+  const _Row({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    this.value,
+    this.trailing,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+
+  /// Giá trị hiện tại bên phải, ví dụ "17:00", "Huế".
+  final String? value;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
     return ListTile(
-      title: const Text('Thời tiết mẫu (Huế)'),
-      subtitle: Wrap(spacing: 8, children: [
-        ActionChip(
-          key: const Key('sample-rain'),
-          label: const Text('Mưa lớn'),
-          onPressed: () => set(WeatherSnapshot(
-            fetchedAt: now,
-            missing: false,
-            summary: const WeatherSummary(
-                next24hRainMm: 48, next24hTempMaxC: 24, next24hHumidityMinPct: 92, rainDaysAhead: 2),
-            active: const [
-              ActiveAdvice(
-                ruleId: 'heavy_rain',
-                ruleVersion: 1,
-                title: 'Mưa lớn',
-                reason: 'Dự báo mưa 48 mm trong 24 giờ tới',
-                advice: _rain,
-                fertilizeAction: FertilizeAction.postpone,
-                fertilizeText: 'Hoãn bón phân',
-              ),
-            ],
-          )),
-        ),
-        ActionChip(
-          label: const Text('Giữa đợt mưa'),
-          onPressed: () => set(WeatherSnapshot(
-            fetchedAt: now,
-            missing: false,
-            summary: const WeatherSummary(
-                next24hRainMm: 20, next24hTempMaxC: 25, next24hHumidityMinPct: 92, rainDaysAhead: 3),
-            active: const [
-              ActiveAdvice(
-                ruleId: 'long_rain',
-                ruleVersion: 2,
-                title: 'Mưa kéo dài',
-                reason: 'Mưa 6 ngày liên tiếp, 10/12 đến 15/12',
-                remind: false,
-                advice: {ZoneCondition.rainExposed: 'Kiểm tra dấu hiệu úng, vàng lá'},
-                fertilizeAction: FertilizeAction.postpone,
-                fertilizeText: 'Hoãn bón phân',
-              ),
-            ],
-          )),
-        ),
-        ActionChip(
-          label: const Text('Nắng nóng'),
-          onPressed: () => set(WeatherSnapshot(
-            fetchedAt: now,
-            missing: false,
-            summary: const WeatherSummary(
-                next24hRainMm: 0, next24hTempMaxC: 37, next24hHumidityMinPct: 45, rainDaysAhead: 0),
-            active: const [
-              ActiveAdvice(
-                ruleId: 'heat_dry',
-                ruleVersion: 1,
-                title: 'Nắng nóng, khô',
-                reason: 'Dự báo 37°C, độ ẩm thấp nhất 45%',
-                advice: _heat,
-                fertilizeAction: FertilizeAction.avoidMidday,
-                fertilizeText: 'Tránh bón lúc nắng gắt',
-              ),
-            ],
-          )),
-        ),
-        ActionChip(
-          label: const Text('Bình thường'),
-          onPressed: () => set(WeatherSnapshot(
-            fetchedAt: now,
-            missing: false,
-            summary: const WeatherSummary(
-                next24hRainMm: 1.2, next24hTempMaxC: 27, next24hHumidityMinPct: 70, rainDaysAhead: 0),
-          )),
-        ),
-        ActionChip(label: const Text('Không có dữ liệu'), onPressed: () => set(null)),
-      ]),
+      minTileHeight: 64,
+      leading: Icon(icon, color: scheme.onSurfaceVariant),
+      title: Text(title),
+      subtitle: subtitle == null ? null : Text(subtitle!),
+      onTap: onTap,
+      trailing:
+          trailing ??
+          (value == null && onTap == null
+              ? null
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (value != null)
+                      Text(
+                        value!,
+                        style: text.bodyMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    if (onTap != null) ...[
+                      const SizedBox(width: 4),
+                      Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
+                    ],
+                  ],
+                )),
     );
   }
 }

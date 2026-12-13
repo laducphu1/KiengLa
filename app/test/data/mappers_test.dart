@@ -58,8 +58,12 @@ void main() {
 
     test('cài đặt người dùng; chưa có tài liệu thì dùng mặc định', () {
       const s = UserSettings(
-          city: City.daNang, digestHour: 18, digestMinute: 30, onboardingDone: true);
+          city: City.daNang, digestHour: 18, digestMinute: 30, onboardingDone: true, defaultFertilizeDays: 10);
       expect(settingsFromJson(settingsToJson(s)), s);
+      expect(settingsToJson(s)['defaultFertilizeDays'], 10, reason: 'Cloud Functions đọc trường này');
+      // Tài liệu cũ chưa có trường, hoặc giá trị hỏng: về 14 ngày.
+      expect(settingsFromJson({'city': 'hue'}).defaultFertilizeDays, 14);
+      expect(settingsFromJson({'defaultFertilizeDays': 0}).defaultFertilizeDays, 14);
       expect(settingsFromJson(null), const UserSettings());
     });
 

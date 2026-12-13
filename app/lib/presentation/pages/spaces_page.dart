@@ -289,7 +289,7 @@ class _SpaceBodyState extends State<_SpaceBody> {
         current: zone.condition,
         allowDelete: true,
         plantCount: plantIds.length,
-        intervalLabel: zoneDays == null ? 'Mặc định (14 ngày)' : 'Mỗi $zoneDays ngày');
+        intervalLabel: zoneDays == null ? 'Mặc định (${overview.defaultFertilizeDays} ngày)' : 'Mỗi $zoneDays ngày');
     if (!mounted) return;
     switch (choice) {
       case PickCondition(:final condition):
@@ -303,7 +303,7 @@ class _SpaceBodyState extends State<_SpaceBody> {
         final picked = await showIntervalDialog(context,
             title: 'Chu kỳ bón phân của ${zone.name}',
             current: zoneDays,
-            inheritedLabel: 'Mặc định (14 ngày)');
+            inheritedLabel: 'Mặc định (${overview.defaultFertilizeDays} ngày)');
         if (picked != null) await care.setFertilizeInterval(ZoneTarget(zone.id), picked.days);
       case null:
     }

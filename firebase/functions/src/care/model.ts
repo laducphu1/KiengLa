@@ -54,4 +54,6 @@ export interface CareData {
   shelves: Shelf[];
   events: CareEvent[];
   schedules: CareSchedule[];
+  /** Chu kỳ bón mặc định của người dùng (users/{uid}.defaultFertilizeDays); thiếu thì 14. */
+  defaultFertilizeDays?: number;
 }

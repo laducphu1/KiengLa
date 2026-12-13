@@ -52,6 +52,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.settings_outlined));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byKey(const Key('settings-diagnostics')), 200,
+        scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('settings-diagnostics')));
+    await tester.pumpAndSettle();
 
     expect(find.text('Đã có 0 bản ghi thử'), findsOneWidget);
     await tester.ensureVisible(find.text('Ghi bản ghi thử'));

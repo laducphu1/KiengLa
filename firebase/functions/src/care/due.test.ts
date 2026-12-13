@@ -22,3 +22,19 @@ for (const c of fixtures.cases) {
     );
   });
 }
+
+test('chu kỳ mặc định của người dùng thay cho 14 ngày; lịch riêng vẫn thắng', () => {
+  const data: CareData = {
+    plants: [
+      { id: 'a', code: 'KL-0001', cultivarName: 'A', status: 'alive', placement: { kind: 'unplaced' } },
+      { id: 'b', code: 'KL-0002', cultivarName: 'B', status: 'alive', placement: { kind: 'unplaced' } },
+    ],
+    spaces: [],
+    shelves: [],
+    events: [{ id: 'e', type: 'fertilize', occurredAt: '2026-12-01T17:00', plantIds: ['a', 'b'] }],
+    schedules: [{ id: 's', taskType: 'fertilize', intervalDays: 30, target: { kind: 'plant', id: 'b' } }],
+  };
+  assert.deepEqual(dueTasks(data, '2026-12-11'), [], 'mặc định 14 ngày: chưa đến hạn');
+  data.defaultFertilizeDays = 7;
+  assert.deepEqual(dueTasks(data, '2026-12-11').map((t) => [t.plantId, t.daysOverdue]), [['a', 3]]);
+});

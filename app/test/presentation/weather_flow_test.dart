@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kieng_la/app/app.dart';
 import 'package:kieng_la/app/env.dart';
@@ -192,5 +193,53 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Chưa có lời khuyên thời tiết cho Đà Nẵng'), findsOneWidget);
     expect(find.text('Theo thời tiết'), findsNothing, reason: 'thời tiết Huế không áp cho Đà Nẵng');
+  });
+
+  testWidgets('Cài đặt: thông báo bị từ chối thì có thẻ hướng dẫn; đổi chu kỳ bón mặc định', (tester) async {
+    backend.notifications.granted = false;
+    await repos.careEvents.save(CareEvent(
+      id: 'e',
+      type: CareTaskType.fertilize,
+      occurredAt: DateTime.now().subtract(const Duration(days: 10)),
+      plantIds: const ['a', 'b', 'c'],
+    ));
+    await launch(tester);
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('notifications-off')), findsOneWidget);
+    expect(find.text('Đang tắt'), findsOneWidget);
+    expect(find.text('Bản tin 17:00 · Huế · 3 cây'), findsOneWidget);
+    expect(find.text('Hôm nay chưa có việc, nên chưa có bản tin.'), findsOneWidget,
+        reason: 'bón 10 ngày trước, chu kỳ 14 ngày');
+    // Kênh native trả lời không mở được: báo cách tự mở.
+    final calls = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('kiengla/system'), (c) async {
+      calls.add(c.method);
+      return false;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel('kiengla/system'), null));
+    await tester.tap(find.byKey(const Key('open-phone-settings')));
+    await tester.pumpAndSettle();
+    expect(calls, ['openAppSettings']);
+    expect(find.textContaining('Cài đặt › Kiểng lá › Thông báo'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.byKey(const Key('settings-default-interval')), 200,
+        scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+    expect(find.text('14 ngày'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('settings-default-interval')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('interval-inherit')), findsNothing);
+    await tester.tap(find.byKey(const Key('interval-7')));
+    await tester.tap(find.byKey(const Key('interval-save')));
+    await tester.pumpAndSettle();
+
+    expect((await repos.settings.watch().first).defaultFertilizeDays, 7);
+    expect(find.text('7 ngày'), findsOneWidget);
+    await tester.scrollUntilVisible(find.byKey(const Key('footer-Bản tin hằng ngày')), -200,
+        scrollable: find.byType(Scrollable).first);
+    expect(find.text('Hôm nay: 3 cây đến hạn bón.'), findsOneWidget, reason: 'chu kỳ 7 ngày: quá hạn');
   });
 }

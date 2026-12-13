@@ -92,6 +92,10 @@ export const sendDigests = onSchedule(
           ? evaluate(series, rules, local)
           : { evaluatedAt: local, ruleVersion: rules.version, missing: false, summary: null, active: [] };
         const data = await loadCareData(db, uid, now);
+        const days = user.get('defaultFertilizeDays') as unknown;
+        if (typeof days === 'number' && Number.isInteger(days) && days >= 1 && days <= 365) {
+          data.defaultFertilizeDays = days;
+        }
         const digest = buildDigest(data, advice, today);
         const send = shouldSend(digest);
         await digestRef.set({ ...digest, createdAt: FieldValue.serverTimestamp(), sent: send, summary: advice.summary });

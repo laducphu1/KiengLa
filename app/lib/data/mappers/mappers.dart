@@ -212,6 +212,8 @@ Json settingsToJson(UserSettings s) => {
       'digestHour': s.digestHour,
       'digestMinute': s.digestMinute,
       'onboardingDone': s.onboardingDone,
+      // Cloud Functions cũng đọc trường này khi dựng bản tin.
+      'defaultFertilizeDays': s.defaultFertilizeDays,
       // Cloud Functions tìm người dùng đến giờ bản tin theo trường này.
       'digestMinuteOfDay': s.digestHour * 60 + s.digestMinute,
     };
@@ -223,7 +225,11 @@ UserSettings settingsFromJson(Json? j) => j == null
         digestHour: (j['digestHour'] as int?) ?? 17,
         digestMinute: (j['digestMinute'] as int?) ?? 0,
         onboardingDone: (j['onboardingDone'] as bool?) ?? false,
+        defaultFertilizeDays: _days(j['defaultFertilizeDays']),
       );
+
+/// Chu kỳ đọc từ máy chủ; thiếu hoặc ngoài 1–365 thì về 14.
+int _days(Object? v) => v is int && v >= 1 && v <= 365 ? v : 14;
 
 FertilizerType fertilizerTypeFromJson(String id, Json j) =>
     FertilizerType(id: id, name: j['name'] as String);

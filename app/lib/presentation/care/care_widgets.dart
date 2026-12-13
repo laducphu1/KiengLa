@@ -356,7 +356,7 @@ Future<IntervalChoice?> showIntervalDialog(
   BuildContext context, {
   required String title,
   required int? current,
-  required String inheritedLabel,
+  required String? inheritedLabel,
 }) =>
     showDialog<IntervalChoice>(
       context: context,
@@ -368,7 +368,8 @@ class _IntervalDialog extends StatefulWidget {
 
   final String title;
   final int? current;
-  final String inheritedLabel;
+  /// Null: không có chu kỳ để kế thừa (chu kỳ mặc định trong Cài đặt).
+  final String? inheritedLabel;
 
   @override
   State<_IntervalDialog> createState() => _IntervalDialogState();
@@ -393,16 +394,18 @@ class _IntervalDialogState extends State<_IntervalDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ChoiceChip(
-              key: const Key('interval-inherit'),
-              label: Text(widget.inheritedLabel),
-              selected: _days == null,
-              onSelected: (_) => setState(() {
-                _days = null;
-                _custom.clear();
-              }),
-            ),
-            const SizedBox(height: 8),
+            if (widget.inheritedLabel case final inherited?) ...[
+              ChoiceChip(
+                key: const Key('interval-inherit'),
+                label: Text(inherited),
+                selected: _days == null,
+                onSelected: (_) => setState(() {
+                  _days = null;
+                  _custom.clear();
+                }),
+              ),
+              const SizedBox(height: 8),
+            ],
             Wrap(spacing: 8, runSpacing: 4, children: [
               for (final d in _presets)
                 ChoiceChip(
@@ -432,7 +435,10 @@ class _IntervalDialogState extends State<_IntervalDialog> {
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Huỷ')),
           FilledButton(
             key: const Key('interval-save'),
-            onPressed: () => Navigator.pop(context, IntervalChoice(_days)),
+            // Không có chu kỳ để kế thừa thì phải chọn một số ngày.
+            onPressed: widget.inheritedLabel == null && _days == null
+                ? null
+                : () => Navigator.pop(context, IntervalChoice(_days)),
             child: const Text('Lưu'),
           ),
         ],
