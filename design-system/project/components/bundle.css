@@ -276,3 +276,19 @@
 .kl-saved .kl-btn--block { height: 48px; }
 .kl-saved__check { width: 56px; height: 56px; border-radius: var(--radius-full); background: var(--primary-container); color: var(--on-primary-container); display: flex; align-items: center; justify-content: center; }
 .kl-saved__code { margin-top: var(--space-24); padding: var(--space-8) var(--space-24); border: 2px solid var(--on-surface); border-radius: var(--radius-8); font-size: 32px; line-height: 40px; font-weight: 600; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+
+/* Thương hiệu và màn khởi động (14/12/2026): app/assets/icon, app/assets/splash, lib/presentation/session/splash_loading.dart */
+.kl-appicons { display: flex; align-items: flex-end; gap: var(--space-24); padding: var(--space-24); }
+.kl-appicon { display: block; flex: none; border-radius: 22.5%; box-shadow: var(--shadow-card); }
+.kl-appicon__cap { margin-top: var(--space-8); text-align: center; font-size: 12px; line-height: 16px; letter-spacing: 0.4px; color: var(--on-surface-variant); }
+.kl-splashes { display: flex; flex-wrap: wrap; gap: var(--space-16); padding: var(--space-8) 0; }
+.kl-splashes > div { width: 160px; }
+.kl-splash-frame { width: 160px; height: 346px; border-radius: 18px; overflow: hidden; flex: none; }
+.kl-splash { position: relative; width: 390px; height: 844px; transform: scale(0.4103); transform-origin: 0 0; background: var(--brand-forest); font-family: var(--font-system); }
+.kl-splash__leaf { position: absolute; left: 50%; top: 50%; width: 144px; height: 144px; transform: translate(-50%, -50%); }
+.kl-splash__name { position: absolute; left: 0; right: 0; top: calc(50% + 98px); text-align: center; font-size: 24px; line-height: 32px; font-weight: 600; color: var(--brand-cream); }
+.kl-splash__wait { position: absolute; left: 0; right: 0; bottom: 88px; display: flex; flex-direction: column; align-items: center; gap: var(--space-12); }
+.kl-splash__track { width: 120px; height: 4px; border-radius: 2px; overflow: hidden; background: rgba(243, 239, 217, 0.2); }
+.kl-splash__bar { width: 45%; height: 4px; background: var(--inverse-primary); }
+.kl-splash__msg { font-size: 14px; line-height: 20px; letter-spacing: 0.25px; color: var(--on-brand-forest-variant); }
+.kl-splash-cap { margin-top: var(--space-8); font-size: 12px; line-height: 16px; letter-spacing: 0.4px; color: var(--on-surface-variant); }

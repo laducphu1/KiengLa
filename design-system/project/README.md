@@ -20,6 +20,7 @@ Kiểng lá là ứng dụng sổ tay chăm cây cho một người sưu tầm k
 - `error` chỉ nghĩa là quá hạn bón phân (nhãn, chấm, dòng phụ đỏ). Không dùng `error` cho trang trí hay cảnh báo thời tiết.
 - Thời tiết dùng họ `tertiary`, và chỉ tô màu khi thời tiết đòi việc: thẻ thời tiết nền `tertiary-container` khi có lời khuyên được nhắc; giữa đợt hoặc bình thường thì `surface-container-high`. Ghi chú hoãn bón nền `surface-container-high`, biểu tượng ô dù `tertiary`.
 - Màu vùng `zone-covered`, `zone-rain-exposed`, `zone-indoor` dùng trên sơ đồ, chú giải, và làm chấm 10px trước tên chỗ trên Hôm nay. Trên sơ đồ: tô vùng ở 35% trên `surface`, nền không gian ở 12%, ô chú giải 50% kèm viền đậm. `zone-rain-exposed` và `zone-indoor` dưới 3:1 trên `surface` sáng, nên luôn đi kèm tên vùng.
+- Màu thương hiệu `brand-forest`, `brand-leaf`, `brand-cream` và `on-brand-forest-variant` chỉ dùng cho logo, app icon và màn khởi động (`AppIcon`, `SplashScreen`). Không đưa chúng vào các màn bên trong: ở đó mọi màu vẫn sinh từ `seed`.
 - Ứng dụng hiện chỉ bật chủ đề Sáng. Giá trị chủ đề Tối là những gì Material 3 sinh từ cùng màu gốc, để dùng khi bật chế độ tối.
 
 ## Chữ
@@ -37,6 +38,7 @@ Kiểng lá là ứng dụng sổ tay chăm cây cho một người sưu tầm k
 
 ## Bố cục và hành vi
 
+- Mở app: `SplashScreen` (lá trên nền `brand-forest`), rồi màn Đăng nhập lần đầu, sau đó vào thẳng Hôm nay.
 - Ứng dụng mở vào Hôm nay. Năm tab dưới: Hôm nay, Bộ sưu tập, Thêm cây, Không gian, Cài đặt (`AppNavigationBar`).
 - Hôm nay, từ trên xuống: `TodayHeader` (ngày giờ, tiêu đề, đếm việc và tiến độ), lời mời bật thông báo (`NotificationPrompt`, một lần), `WeatherCard`, "Theo thời tiết" (`WeatherRuleCard`), "Bón phân" (`FertilizeNote` rồi `TaskGroupCard`), "Đã làm hôm nay". Không còn việc nào thì `AllDoneCard` thay cho phần bón phân.
 - Tiêu đề mục là `title-medium` bên trái, số đếm `body-small` `on-surface-variant` bên phải ("1/2 chỗ xong", "3 cây đến hạn · NPK 20-20-20").
@@ -55,9 +57,15 @@ Kiểng lá là ứng dụng sổ tay chăm cây cho một người sưu tầm k
 
 - Dùng bộ Material Icons của Flutter, kiểu outlined, 24px (16px trong hàng số đo thời tiết). Trong bản xem trước, tải phông "Material Icons Outlined" từ Google Fonts.
 - Biểu tượng đang dùng: `wb_sunny` (Hôm nay, nắng nóng), `grid_view` (Bộ sưu tập), `add_circle_outline` (Thêm cây), `map` (Không gian), `settings` (Cài đặt), `eco` (ảnh cây trống, xong việc), `thunderstorm` (mưa), `wb_cloudy` (bình thường), `cloud_off` (thiếu dữ liệu), `umbrella` (hoãn bón), `notifications_none` (bản tin), `check` (đã xong), `search` (kiểm tra), `open_with` (Sắp xếp cây), `crop_square` (Vẽ vùng), `shelves` (Thêm kệ), `water_drop` (ghi bón cả vùng), `calendar_today` (chu kỳ bón), `delete` (xoá), `chevron_right` (mở tiếp), `arrow_back` (quay lại), `edit` (sửa hồ sơ), `more_horiz` (thêm thao tác), `tune` (đổi chu kỳ), `bug_report` (phun thuốc), `yard` (thay chậu), `edit_note` (ghi chú), `restore` (đánh dấu đang nuôi), `add` (loại phân mới, thêm cây khác), `photo_camera` (chụp ảnh, đổi ảnh), `photo_library` (thư viện), `sell` (mã ID). Tưới cũng dùng `water_drop`.
-- Ứng dụng chưa có logo; tên "Kiểng lá" đặt bằng chữ thường của hệ thống.
+- Logo là hình lá (nhóm tài sản Logo); tên "Kiểng lá" vẫn đặt bằng chữ thường của hệ thống, không ghép chữ vào logo.
 
 ## Ảnh cây
 
 - Ảnh do người dùng chụp, cao 320px tràn ngang ở đầu Hồ sơ cây, cắt vuông trên thẻ, tròn trên sơ đồ, vuông 48px bo `radius-8` trong danh sách việc. Cây không còn nuôi: ảnh xám, mờ 55%.
 - Chưa có ảnh: ô `surface-container-highest` với biểu tượng `eco` màu `outline`, không dùng ảnh minh hoạ.
+
+## Logo và màn khởi động
+
+- Logo là lá tim kiểu Philodendron, nửa đốm kem kiểu "half moon", nghiêng nhẹ: đúng gu người sưu tầm kiểng lá đốm. Ảnh gốc trong nhóm tài sản Logo, vẽ bằng `app/tool/make_app_icon.py`; không vẽ lại bằng tay.
+- `AppIcon`: lá trên nền `brand-forest`, bo góc do hệ thống. Android có icon adaptive (nền và lá tách lớp) và bản một màu.
+- `SplashScreen`: cùng lá, cùng nền, ở đúng giữa màn hình, nên lúc bấm mở icon như phóng to thành splash. Chờ quá 1 giây mới hiện tên app và tiến trình.

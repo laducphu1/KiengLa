@@ -9,16 +9,41 @@
   "namespace": "KiengLa",
   "libraries": [],
   "sections": {},
-  "groups": [],
-  "assetGroups": {},
+  "groups": [
+    "Logo"
+  ],
+  "assetGroups": {
+    "Logo": {
+      "name": "Logo",
+      "tile": "m",
+      "order": [
+        "app-icon.png",
+        "leaf.png"
+      ],
+      "files": {
+        "app-icon.png": {
+          "name": "app-icon.png",
+          "blob": "7f767646ea66dceef401259d74b5e5fb",
+          "size": 48484,
+          "type": "image/png"
+        },
+        "leaf.png": {
+          "name": "leaf.png",
+          "blob": "ff48d8e30a3b4e8313888b0a0ba67f8e",
+          "size": 30167,
+          "type": "image/png"
+        }
+      }
+    }
+  },
   "blobs": {},
   "docs": {
     "sections": []
   },
   "lastChange": {
-    "at": "2026-12-13T16:25:00Z",
+    "at": "2026-12-14T15:40:00Z",
     "by": "Claude",
     "via": "Claude Code",
-    "note": "Thêm nhóm Thêm cây: PhotoField, CultivarField, ChoiceChips, SaveBar, SavedSheet"
+    "note": "Thêm nhóm Khởi động (AppIcon, SplashScreen), nhóm tài sản Logo và 4 màu thương hiệu"
   }
 }
