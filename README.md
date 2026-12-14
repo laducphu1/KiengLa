@@ -83,6 +83,14 @@ vào tài khoản đã có từ trước thì chuyển sang dữ liệu của t�
 - Không có đăng nhập bằng số điện thoại (đã bỏ).
 - CocoaPods: chạy với `LANG=en_US.UTF-8` (thư mục có ký tự tiếng Việt làm CocoaPods lỗi mã hoá).
 
+## App icon
+
+Hướng D2: lá tim kiểu Philodendron, đốm nửa trăng kem, nghiêng nhẹ, trên nền xanh rừng `#173A19`. Các hướng khác nằm trên canvas thiết kế "Kiểng lá – Ý tưởng app icon".
+
+- Hình gốc vẽ bằng code trong `app/tool/make_app_icon.py` (chỉ cần Pillow), ra `app/assets/icon/`: icon nền đặc cho iOS, lớp lá trong suốt cho icon adaptive của Android, và bản một màu cho icon theo chủ đề (Android 13+).
+- Đổi icon: sửa script, chạy `python3 tool/make_app_icon.py` rồi `dart run flutter_launcher_icons` trong `app/`.
+- Sau khi chạy flutter_launcher_icons, xem lại `project.pbxproj`: bản 0.14.4 ghi nhầm `ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = AppIcon`, cần hoàn tác dòng đó.
+
 ## Kiểm tra tiêu chí "Xong khi" của M0
 
 1. Cấu hình Firebase dev, chạy trên iPhone và máy Android.
