@@ -36,7 +36,7 @@ void main() {
   testWidgets('lần mở đầu thấy màn đăng nhập; Bỏ qua thì vào bằng tài khoản ẩn danh', (tester) async {
     final auth = await launch(tester);
     expect(find.text('Tiếp tục với Google'), findsOneWidget);
-    expect(find.text('Dùng số điện thoại'), findsOneWidget);
+    expect(find.text('Dùng số điện thoại'), findsNothing);
 
     await tester.tap(find.byKey(const Key('login-skip')));
     await tester.pumpAndSettle();
@@ -78,30 +78,6 @@ void main() {
     expect(_appBarTitle('Hôm nay'), findsOneWidget);
   });
 
-  testWidgets('đăng nhập bằng số điện thoại: số bắt đầu bằng 0 đổi sang +84; sai mã thì báo', (tester) async {
-    final auth = await launch(tester);
-    await tester.tap(find.byKey(const Key('login-phone')));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('phone-number')), '0912 345 678');
-    await tester.pump();
-    await tester.tap(find.byKey(const Key('phone-send')));
-    await tester.pumpAndSettle();
-    expect(find.text('Đã gửi mã 6 số tới +84912345678.'), findsOneWidget);
-
-    await tester.enterText(find.byKey(const Key('phone-code')), '000000');
-    await tester.pump();
-    await tester.tap(find.byKey(const Key('phone-confirm')));
-    await tester.pumpAndSettle();
-    expect(find.text('Mã xác nhận không đúng.'), findsOneWidget);
-
-    await tester.enterText(find.byKey(const Key('phone-code')), FakeAuthRepository.phoneCode);
-    await tester.pump();
-    await tester.tap(find.byKey(const Key('phone-confirm')));
-    await tester.pumpAndSettle();
-    expect(_appBarTitle('Hôm nay'), findsOneWidget);
-    expect(auth.accountLabel, '+84912345678');
-  });
-
   testWidgets('đang ẩn danh, đăng nhập Google từ Cài đặt: giữ nguyên cây đã có', (tester) async {
     final auth = FakeAuthRepository();
     final backend = InMemoryBackend(auth: auth, initialSettings: onboarded);
@@ -128,12 +104,5 @@ void main() {
     await tester.tap(find.byIcon(Icons.grid_view_outlined));
     await tester.pumpAndSettle();
     expect(find.text('Monstera'), findsOneWidget);
-  });
-
-  test('chuẩn hoá số điện thoại Việt Nam', () {
-    expect(normalizePhone('0912 345 678'), '+84912345678');
-    expect(normalizePhone('84912345678'), '+84912345678');
-    expect(normalizePhone('+1 650-555-1234'), '+16505551234');
-    expect(normalizePhone('  '), isNull);
   });
 }

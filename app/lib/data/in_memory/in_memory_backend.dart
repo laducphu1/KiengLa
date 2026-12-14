@@ -108,9 +108,6 @@ class FakeAuthRepository implements AuthRepository {
   /// Đặt để giả lập đăng nhập thất bại (ví dụ mất mạng lần mở đầu).
   Object? failWith;
 
-  /// Mã SMS đúng cho mọi số điện thoại.
-  static const phoneCode = '123456';
-
   /// Email đã có tài khoản, với mật khẩu.
   final accounts = <String, String>{};
 
@@ -173,23 +170,6 @@ class FakeAuthRepository implements AuthRepository {
   Future<String> signInWithGoogle() async {
     googleSignIns++;
     return _become('ban@gmail.com', keepUser: isAnonymous);
-  }
-
-  @override
-  Future<String?> sendPhoneCode(String phoneNumber) async {
-    _check();
-    if (!RegExp(r'^\+\d{9,15}$').hasMatch(phoneNumber)) {
-      throw const AuthFailure('invalid-phone-number', 'Số điện thoại không hợp lệ.');
-    }
-    return 'verify-$phoneNumber';
-  }
-
-  @override
-  Future<String> confirmPhoneCode(String verificationId, String code) async {
-    if (code.trim() != phoneCode) {
-      throw const AuthFailure('invalid-verification-code', 'Mã xác nhận không đúng.');
-    }
-    return _become(verificationId.replaceFirst('verify-', ''), keepUser: isAnonymous);
   }
 
   @override

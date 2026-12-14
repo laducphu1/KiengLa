@@ -52,10 +52,8 @@ Máy chỉ có Java 17 thì chạy tạm bằng CLI v13:
 - [x] Dự án dev `kiengla-dev` (gói Spark): app iOS đã đăng ký; Firestore `asia-southeast1`
       với quy tắc và chỉ mục đã triển khai; Auth bật Ẩn danh, Email/mật khẩu, Google
       (khai trong `firebase/firebase.json`, triển khai bằng `firebase deploy --only auth -P dev`).
-- [ ] Bật **Số điện thoại** trong Console (Authentication › Sign-in method) và thêm số thử;
-      gửi SMS thật cần gói Blaze.
-- [ ] Dự án prod; bật gói Blaze và **đặt cảnh báo ngân sách mức thấp** khi cần Storage,
-      Cloud Functions và SMS thật.
+- [ ] Dự án prod; bật gói Blaze và **đặt cảnh báo ngân sách mức thấp** khi cần Storage
+      và Cloud Functions.
 - [ ] Đăng ký app Android trong `kiengla-dev` (cần SHA-1 cho Google Sign-in) rồi chạy lại
       `flutterfire configure`.
 - [ ] Cài `firebase-tools` và `flutterfire_cli`, rồi tạo cấu hình (ghi đè tệp tạm):
@@ -74,17 +72,15 @@ Máy chỉ có Java 17 thì chạy tạm bằng CLI v13:
 
 ## Đăng nhập
 
-Lần mở đầu có màn đăng nhập: **Tiếp tục với Google**, **Dùng số điện thoại**, hoặc
-**email/mật khẩu** (Tạo tài khoản, Đăng nhập, Quên mật khẩu). **Bỏ qua** thì dùng tài
+Lần mở đầu có màn đăng nhập: **Tiếp tục với Google**, hoặc **email/mật khẩu** (Tạo tài khoản, Đăng nhập, Quên mật khẩu). **Bỏ qua** thì dùng tài
 khoản ẩn danh như trước. Đang ẩn danh mà tạo tài khoản (Cài đặt › Dữ liệu › Đăng nhập)
 thì tài khoản mới được nối vào tài khoản ẩn danh, giữ nguyên cây và nhật ký; đăng nhập
 vào tài khoản đã có từ trước thì chuyển sang dữ liệu của tài khoản đó.
 
 - Mã: `lib/data/firestore/firebase_auth_repository.dart`, `lib/presentation/auth/login_page.dart`.
-- iOS: `Info.plist` có URL scheme `REVERSED_CLIENT_ID` (Google) và Encoded App ID (reCAPTCHA
-  cho số điện thoại), cùng `GIDClientID`. Đổi dự án Firebase thì cập nhật các giá trị này.
-- Số điện thoại trên simulator: không có APNs nên Firebase xác minh bằng reCAPTCHA trong
-  trình duyệt. Gói Spark chỉ nhận được mã với **số thử** khai trong Console.
+- iOS: `Info.plist` có URL scheme `REVERSED_CLIENT_ID` và `GIDClientID` cho Google. Đổi dự
+  án Firebase thì cập nhật hai giá trị này.
+- Không có đăng nhập bằng số điện thoại (đã bỏ).
 - CocoaPods: chạy với `LANG=en_US.UTF-8` (thư mục có ký tự tiếng Việt làm CocoaPods lỗi mã hoá).
 
 ## Kiểm tra tiêu chí "Xong khi" của M0

@@ -49,8 +49,7 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
-	<!-- Google Sign-in (REVERSED_CLIENT_ID) và xác minh số điện thoại bằng reCAPTCHA
-	     (Encoded App ID) của dự án kiengla-dev. Đổi dự án thì cập nhật cả hai. -->
+	<!-- Google Sign-in (REVERSED_CLIENT_ID) của dự án kiengla-dev. Đổi dự án thì cập nhật. -->
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -59,7 +58,6 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>com.googleusercontent.apps.543641448580-bk666eaogv8772ed07594mj41ec46svd</string>
-				<string>app-1-543641448580-ios-54e1c9caabce610b3892d1</string>
 			</array>
 		</dict>
 	</array>

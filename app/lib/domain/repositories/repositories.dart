@@ -81,7 +81,7 @@ abstract interface class AuthRepository {
   String? get currentUserId;
   bool get isAnonymous;
 
-  /// Cách nhận ra tài khoản: email hoặc số điện thoại; null khi ẩn danh.
+  /// Cách nhận ra tài khoản (thường là email); null khi ẩn danh.
   String? get accountLabel;
 
   /// Trả về ID người dùng; đăng nhập ẩn danh nếu chưa đăng nhập ("Bỏ qua").
@@ -99,13 +99,6 @@ abstract interface class AuthRepository {
   /// Đang ẩn danh thì nối vào; tài khoản Google đã có dữ liệu thì chuyển sang nó.
   /// Ném [AuthFailure] với mã `cancelled` khi người dùng đóng bảng chọn.
   Future<String> signInWithGoogle();
-
-  /// Gửi mã SMS. Trả về mã phiên để xác nhận, hoặc null khi máy tự xác minh
-  /// xong (Android) và đã đăng nhập.
-  Future<String?> sendPhoneCode(String phoneNumber);
-
-  /// Xác nhận mã SMS của phiên [verificationId]. Nối vào tài khoản ẩn danh nếu có.
-  Future<String> confirmPhoneCode(String verificationId, String code);
 
   Future<void> signOut();
 }
