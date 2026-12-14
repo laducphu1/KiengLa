@@ -70,11 +70,13 @@ void main() {
 
   testWidgets('lần đầu mất mạng: báo lỗi, bấm Thử lại khi có mạng thì vào được',
       (tester) async {
-    final auth = FakeAuthRepository(failWith: Exception('offline'));
+    final auth = FakeAuthRepository(failWith: Exception('offline'), signedIn: false);
     await tester.pumpWidget(
         KiengLaApp(env: AppEnv.dev, backend: InMemoryBackend(auth: auth, initialSettings: onboarded)));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(const Key('login-skip')));
+    await tester.pumpAndSettle();
     expect(find.text('Thử lại'), findsOneWidget);
     auth.failWith = null;
     await tester.tap(find.text('Thử lại'));

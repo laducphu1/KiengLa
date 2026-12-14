@@ -32,5 +32,18 @@
         "npm --prefix \"$RESOURCE_DIR\" run build"
       ]
     }
-  ]
+  ],
+  "auth": {
+    "providers": {
+      "anonymous": true,
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Kiểng lá",
+        "supportEmail": "ducphu115@gmail.com",
+        "authorizedRedirectUris": [
+          "https://kiengla-dev.firebaseapp.com/__/auth/handler"
+        ]
+      }
+    }
+  }
 }

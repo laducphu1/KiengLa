@@ -8,6 +8,7 @@ import '../data/photos/photo_processing.dart';
 
 import '../domain/repositories/repositories.dart';
 import '../domain/models/settings.dart';
+import '../presentation/auth/login_page.dart';
 import '../presentation/care/care_widgets.dart';
 import '../presentation/onboarding/onboarding_page.dart';
 import '../presentation/session/session_cubit.dart';
@@ -87,6 +88,7 @@ class SessionGate extends StatelessWidget {
         builder: (context, state) => switch (state) {
           SessionLoading() =>
             const Scaffold(body: Center(child: CircularProgressIndicator())),
+          SessionSignedOut() => const LoginPage(),
           SessionError(:final message) => Scaffold(
               body: SafeArea(
                 child: Padding(
@@ -97,7 +99,7 @@ class SessionGate extends StatelessWidget {
                       Text(message, textAlign: TextAlign.center),
                       const SizedBox(height: 16),
                       FilledButton(
-                        onPressed: () => context.read<SessionCubit>().start(),
+                        onPressed: () => context.read<SessionCubit>().skip(),
                         child: const Text('Thử lại'),
                       ),
                     ],

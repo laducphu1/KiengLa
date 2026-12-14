@@ -14,6 +14,11 @@ class SessionLoading extends SessionState {
   const SessionLoading();
 }
 
+/// Chưa có phiên: hiện màn đăng nhập (có "Bỏ qua" để dùng ẩn danh).
+class SessionSignedOut extends SessionState {
+  const SessionSignedOut();
+}
+
 class SessionReady extends SessionState {
   const SessionReady({
     required this.userId,
@@ -38,25 +43,57 @@ class SessionError extends SessionState {
   List<Object?> get props => [message];
 }
 
-/// Đăng nhập (ẩn danh nếu cần) rồi mở các kho dữ liệu của người dùng.
+/// Mở phiên đã có (Firebase giữ phiên trên máy), hoặc chờ người dùng đăng nhập.
 class SessionCubit extends Cubit<SessionState> {
   SessionCubit(this._backend) : super(const SessionLoading());
 
   final Backend _backend;
 
+  AuthRepository get auth => _backend.auth;
+
+  /// Lúc mở app: có phiên thì vào luôn, chưa có thì hiện màn đăng nhập.
   Future<void> start() async {
     emit(const SessionLoading());
+    if (_backend.auth.currentUserId == null) {
+      emit(const SessionSignedOut());
+    } else {
+      refresh();
+    }
+  }
+
+  /// "Bỏ qua": dùng tài khoản ẩn danh.
+  Future<void> skip() async {
+    emit(const SessionLoading());
     try {
-      final uid = await _backend.auth.ensureSignedIn();
-      emit(SessionReady(
-        userId: uid,
-        isAnonymous: _backend.auth.isAnonymous,
-        repositories: _backend.repositoriesFor(uid),
-      ));
+      await _backend.auth.ensureSignedIn();
+      refresh();
     } catch (_) {
       // Lỗi hay gặp nhất: lần mở đầu tiên chưa có mạng để tạo tài khoản.
       emit(const SessionError(
-          'Không đăng nhập được. Lần mở đầu tiên cần có mạng; hãy kiểm tra kết nối rồi thử lại.'));
+          'Không vào được. Lần mở đầu tiên cần có mạng; hãy kiểm tra kết nối rồi thử lại.'));
     }
+  }
+
+  /// Gọi sau khi đăng nhập, tạo hoặc nối tài khoản: đọc lại người dùng hiện tại.
+  /// Cùng ID (nối tài khoản ẩn danh) thì giữ nguyên kho dữ liệu đang mở.
+  void refresh() {
+    final uid = _backend.auth.currentUserId;
+    if (uid == null) {
+      emit(const SessionSignedOut());
+      return;
+    }
+    final current = state;
+    emit(SessionReady(
+      userId: uid,
+      isAnonymous: _backend.auth.isAnonymous,
+      repositories: current is SessionReady && current.userId == uid
+          ? current.repositories
+          : _backend.repositoriesFor(uid),
+    ));
+  }
+
+  Future<void> signOut() async {
+    await _backend.auth.signOut();
+    emit(const SessionSignedOut());
   }
 }

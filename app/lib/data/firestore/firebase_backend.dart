@@ -14,6 +14,7 @@ import '../../domain/repositories/repositories.dart';
 import '../mappers/mappers.dart';
 import '../notifications/firebase_notifications.dart';
 import '../photos/photo_repositories.dart';
+import 'firebase_auth_repository.dart';
 
 /// Báo lỗi ghi chạy nền (ví dụ bị quy tắc bảo mật từ chối). Sau này nối vào
 /// Crashlytics; hiện chỉ in ra log.
@@ -97,28 +98,6 @@ class FirestoreWeatherRepository implements WeatherRepository {
       .map((snap) => weatherFromJson(snap.data()));
 }
 
-class FirebaseAuthRepository implements AuthRepository {
-  FirebaseAuthRepository(this._auth);
-
-  final FirebaseAuth _auth;
-
-  @override
-  String? get currentUserId => _auth.currentUser?.uid;
-
-  @override
-  bool get isAnonymous => _auth.currentUser?.isAnonymous ?? true;
-
-  /// Lần mở đầu tiên cần mạng để tạo tài khoản ẩn danh; những lần sau Firebase
-  /// giữ phiên trên máy nên chạy được khi mất mạng.
-  @override
-  Future<String> ensureSignedIn() async {
-    final existing = _auth.currentUser;
-    if (existing != null) return existing.uid;
-    final cred = await _auth.signInAnonymously();
-    return cred.user!.uid;
-  }
-}
-
 /// Cấu trúc dữ liệu: users/{uid}/{plants|spaces|shelves|careEvents|schedules|fertilizerTypes}/{id}.
 class FirebaseBackend implements Backend {
   FirebaseBackend({
@@ -126,8 +105,9 @@ class FirebaseBackend implements Backend {
     required this.photosRoot,
     FirebaseFirestore? firestore,
     FirebaseAuth? auth,
+    String? googleClientId,
   })  : _db = firestore ?? FirebaseFirestore.instance,
-        auth = FirebaseAuthRepository(auth ?? FirebaseAuth.instance);
+        auth = FirebaseAuthRepository(auth ?? FirebaseAuth.instance, googleClientId: googleClientId);
 
   final FirebaseFirestore _db;
   late final _weather = FirestoreWeatherRepository(_db);

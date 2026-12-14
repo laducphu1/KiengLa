@@ -7,6 +7,7 @@ import '../../data/in_memory/in_memory_backend.dart';
 import '../../data/platform/system_settings.dart';
 import '../../domain/models/settings.dart';
 import '../../domain/repositories/repositories.dart';
+import '../auth/login_page.dart';
 import '../care/care_cubit.dart';
 import '../care/care_widgets.dart';
 import '../care/fertilizer_types_page.dart';
@@ -264,34 +265,71 @@ class _SettingsPageState extends State<SettingsPage>
 
   Widget _dataSection(BuildContext context) {
     final backend = context.read<Backend>();
+    final sessionCubit = context.read<SessionCubit>();
     final session = context.watch<SessionCubit>().state;
     final anonymous = session is SessionReady && session.isAnonymous;
+    final account = sessionCubit.auth.accountLabel;
     return StreamBuilder<int>(
       stream: _pendingPhotos,
       builder: (context, snap) {
         final pending = snap.data ?? 0;
-        final where = backend is InMemoryBackend
-            ? backend.label
-            : 'Tự đồng bộ lên đám mây khi có mạng';
+        final where = backend is InMemoryBackend ? backend.label : 'Tự đồng bộ lên đám mây khi có mạng';
         return _Section(
           title: 'Dữ liệu',
           footer: anonymous
-              ? 'Gỡ ứng dụng hoặc đổi máy là mất dữ liệu, vì tài khoản ẩn danh chỉ gắn với máy này.'
+              ? 'Gỡ ứng dụng hoặc đổi máy là mất dữ liệu, vì tài khoản ẩn danh chỉ gắn với máy này. '
+                  'Đăng nhập để giữ lại.'
               : null,
           children: [
             _Row(
+              key: const Key('settings-account'),
               icon: Icons.person_outline,
               title: 'Tài khoản',
-              subtitle: anonymous ? 'Ẩn danh, gắn với máy này' : 'Đã đăng nhập',
+              subtitle: anonymous ? 'Ẩn danh, gắn với máy này' : (account ?? 'Đã đăng nhập'),
+              trailing: anonymous
+                  ? FilledButton.tonal(
+                      key: const Key('settings-sign-in'),
+                      onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => BlocProvider.value(
+                          value: sessionCubit,
+                          child: const LoginPage(linking: true),
+                        ),
+                      )),
+                      child: const Text('Đăng nhập'),
+                    )
+                  : null,
             ),
             _Row(
               key: const Key('settings-sync'),
               icon: Icons.cloud_done_outlined,
               title: 'Đồng bộ',
-              subtitle: pending == 0
-                  ? where
-                  : '$where · $pending ảnh đang chờ tải lên',
+              subtitle: pending == 0 ? where : '$where · $pending ảnh đang chờ tải lên',
             ),
+            if (!anonymous)
+              _Row(
+                key: const Key('settings-sign-out'),
+                icon: Icons.logout,
+                title: 'Đăng xuất',
+                subtitle: 'Dữ liệu vẫn ở trên đám mây; đăng nhập lại để xem',
+                onTap: () async {
+                  final ok = await showDialog<bool>(
+                    context: context,
+                    builder: (context) => AlertDialog(
+                      title: const Text('Đăng xuất?'),
+                      content: Text('Đăng nhập lại bằng ${account ?? 'tài khoản này'} để xem bộ sưu tập.'),
+                      actions: [
+                        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Huỷ')),
+                        FilledButton(
+                          key: const Key('sign-out-confirm'),
+                          onPressed: () => Navigator.pop(context, true),
+                          child: const Text('Đăng xuất'),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (ok == true) await sessionCubit.signOut();
+                },
+              ),
           ],
         );
       },

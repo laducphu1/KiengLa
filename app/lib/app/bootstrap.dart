@@ -40,6 +40,7 @@ Future<Backend> _createBackend(AppEnv env) async {
   final support = await getApplicationSupportDirectory();
   return FirebaseBackend(
     label: 'Firebase (${env.name})',
+    googleClientId: options.iosClientId,
     photosRoot: Directory('${support.path}/photos'),
   );
 }

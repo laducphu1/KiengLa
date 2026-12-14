@@ -81,8 +81,45 @@ abstract interface class AuthRepository {
   String? get currentUserId;
   bool get isAnonymous;
 
-  /// Trả về ID người dùng; đăng nhập ẩn danh nếu chưa đăng nhập.
+  /// Cách nhận ra tài khoản: email hoặc số điện thoại; null khi ẩn danh.
+  String? get accountLabel;
+
+  /// Trả về ID người dùng; đăng nhập ẩn danh nếu chưa đăng nhập ("Bỏ qua").
   Future<String> ensureSignedIn();
+
+  /// Đăng nhập tài khoản email đã có. Đang ẩn danh thì chuyển sang tài khoản đó
+  /// (dữ liệu ẩn danh không gộp vào).
+  Future<String> signInWithEmail(String email, String password);
+
+  /// Tạo tài khoản email. Đang ẩn danh thì nối vào tài khoản ẩn danh, giữ dữ liệu.
+  Future<String> createAccountWithEmail(String email, String password);
+
+  Future<void> sendPasswordReset(String email);
+
+  /// Đang ẩn danh thì nối vào; tài khoản Google đã có dữ liệu thì chuyển sang nó.
+  /// Ném [AuthFailure] với mã `cancelled` khi người dùng đóng bảng chọn.
+  Future<String> signInWithGoogle();
+
+  /// Gửi mã SMS. Trả về mã phiên để xác nhận, hoặc null khi máy tự xác minh
+  /// xong (Android) và đã đăng nhập.
+  Future<String?> sendPhoneCode(String phoneNumber);
+
+  /// Xác nhận mã SMS của phiên [verificationId]. Nối vào tài khoản ẩn danh nếu có.
+  Future<String> confirmPhoneCode(String verificationId, String code);
+
+  Future<void> signOut();
+}
+
+/// Lỗi đăng nhập, lời nhắn đã viết cho người dùng.
+class AuthFailure implements Exception {
+  const AuthFailure(this.code, this.message);
+
+  /// Mã ngắn để code xử lý, ví dụ `cancelled`, `wrong-password`.
+  final String code;
+  final String message;
+
+  @override
+  String toString() => message;
 }
 
 /// Một nơi lưu dữ liệu hoàn chỉnh: Firebase, hoặc bộ nhớ khi chưa cấu hình.

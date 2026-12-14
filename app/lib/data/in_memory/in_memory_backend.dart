@@ -101,22 +101,102 @@ class FakeNotificationService implements NotificationService {
 }
 
 class FakeAuthRepository implements AuthRepository {
-  FakeAuthRepository({this.failWith});
+  /// [signedIn]: đã có phiên từ trước (mặc định, để test vào thẳng các tab);
+  /// false để thấy màn đăng nhập.
+  FakeAuthRepository({this.failWith, bool signedIn = true}) : _signedIn = signedIn;
 
   /// Đặt để giả lập đăng nhập thất bại (ví dụ mất mạng lần mở đầu).
   Object? failWith;
+
+  /// Mã SMS đúng cho mọi số điện thoại.
+  static const phoneCode = '123456';
+
+  /// Email đã có tài khoản, với mật khẩu.
+  final accounts = <String, String>{};
+
+  bool _signedIn;
   String? _uid;
+  String? _label;
+  int googleSignIns = 0;
 
   @override
-  String? get currentUserId => _uid;
+  String? get currentUserId => _signedIn ? (_uid ??= 'local-${newId()}') : null;
 
   @override
-  bool get isAnonymous => true;
+  bool get isAnonymous => _label == null;
+
+  @override
+  String? get accountLabel => _signedIn ? _label : null;
+
+  void _check() {
+    if (failWith != null) throw failWith!;
+  }
+
+  String _become(String? label, {bool keepUser = false}) {
+    _check();
+    if (!(keepUser && _signedIn)) _uid = null;
+    _signedIn = true;
+    _label = label;
+    return currentUserId!;
+  }
 
   @override
   Future<String> ensureSignedIn() async {
-    if (failWith != null) throw failWith!;
-    return _uid ??= 'local-${newId()}';
+    _check();
+    _signedIn = true;
+    return currentUserId!;
+  }
+
+  @override
+  Future<String> signInWithEmail(String email, String password) async {
+    if (accounts[email.trim()] != password) {
+      throw const AuthFailure('invalid-credential', 'Email hoặc mật khẩu không đúng.');
+    }
+    return _become(email.trim());
+  }
+
+  @override
+  Future<String> createAccountWithEmail(String email, String password) async {
+    if (accounts.containsKey(email.trim())) {
+      throw const AuthFailure('email-already-in-use', 'Email này đã có tài khoản. Hãy đăng nhập thay vì tạo mới.');
+    }
+    if (password.length < 6) throw const AuthFailure('weak-password', 'Mật khẩu cần ít nhất 6 ký tự.');
+    accounts[email.trim()] = password;
+    // Như Firebase: đang ẩn danh thì nối vào, giữ nguyên ID và dữ liệu.
+    return _become(email.trim(), keepUser: isAnonymous);
+  }
+
+  @override
+  Future<void> sendPasswordReset(String email) async => _check();
+
+  @override
+  Future<String> signInWithGoogle() async {
+    googleSignIns++;
+    return _become('ban@gmail.com', keepUser: isAnonymous);
+  }
+
+  @override
+  Future<String?> sendPhoneCode(String phoneNumber) async {
+    _check();
+    if (!RegExp(r'^\+\d{9,15}$').hasMatch(phoneNumber)) {
+      throw const AuthFailure('invalid-phone-number', 'Số điện thoại không hợp lệ.');
+    }
+    return 'verify-$phoneNumber';
+  }
+
+  @override
+  Future<String> confirmPhoneCode(String verificationId, String code) async {
+    if (code.trim() != phoneCode) {
+      throw const AuthFailure('invalid-verification-code', 'Mã xác nhận không đúng.');
+    }
+    return _become(verificationId.replaceFirst('verify-', ''), keepUser: isAnonymous);
+  }
+
+  @override
+  Future<void> signOut() async {
+    _signedIn = false;
+    _uid = null;
+    _label = null;
   }
 }
 

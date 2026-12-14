@@ -1,6 +1,6 @@
 {
   "projects": {
-    "dev": "THAY-BANG-ID-DU-AN-DEV",
+    "dev": "kiengla-dev",
     "prod": "THAY-BANG-ID-DU-AN-PROD"
   }
 }

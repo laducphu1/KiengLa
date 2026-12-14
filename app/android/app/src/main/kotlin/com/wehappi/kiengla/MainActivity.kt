@@ -1,4 +1,4 @@
-package com.example.kieng_la
+package com.wehappi.kiengla
 
 import android.content.Intent
 import android.net.Uri

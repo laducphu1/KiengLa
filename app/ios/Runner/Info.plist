@@ -9,7 +9,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Kieng La</string>
+	<string>Kiểng lá</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -17,7 +17,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>kieng_la</string>
+	<string>Kiểng lá</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -49,5 +49,21 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<!-- Google Sign-in (REVERSED_CLIENT_ID) và xác minh số điện thoại bằng reCAPTCHA
+	     (Encoded App ID) của dự án kiengla-dev. Đổi dự án thì cập nhật cả hai. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.543641448580-bk666eaogv8772ed07594mj41ec46svd</string>
+				<string>app-1-543641448580-ios-54e1c9caabce610b3892d1</string>
+			</array>
+		</dict>
+	</array>
+	<key>GIDClientID</key>
+	<string>543641448580-bk666eaogv8772ed07594mj41ec46svd.apps.googleusercontent.com</string>
 </dict>
 </plist>

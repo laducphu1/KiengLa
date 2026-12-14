@@ -31,20 +31,23 @@ void main() {
       ],
     );
 
-    final failingAuth = FakeAuthRepository(failWith: Exception('offline'));
+    final failingAuth = FakeAuthRepository(failWith: Exception('offline'), signedIn: false);
     blocTest<SessionCubit, SessionState>(
-      'mất mạng lần đầu thì báo lỗi, thử lại khi có mạng thì sẵn sàng',
+      'chưa có phiên thì chờ đăng nhập; Bỏ qua khi mất mạng thì báo lỗi, thử lại khi có mạng thì sẵn sàng',
       build: () => SessionCubit(InMemoryBackend(auth: failingAuth)),
       act: (c) async {
         await c.start();
+        await c.skip();
         failingAuth.failWith = null;
-        await c.start();
+        await c.skip();
       },
       expect: () => [
         const SessionLoading(),
+        const SessionSignedOut(),
+        const SessionLoading(),
         isA<SessionError>(),
         const SessionLoading(),
-        isA<SessionReady>(),
+        isA<SessionReady>().having((s) => s.isAnonymous, 'isAnonymous', true),
       ],
     );
   });
