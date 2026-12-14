@@ -292,3 +292,25 @@
 .kl-splash__bar { width: 45%; height: 4px; background: var(--inverse-primary); }
 .kl-splash__msg { font-size: 14px; line-height: 20px; letter-spacing: 0.25px; color: var(--on-brand-forest-variant); }
 .kl-splash-cap { margin-top: var(--space-8); font-size: 12px; line-height: 16px; letter-spacing: 0.4px; color: var(--on-surface-variant); }
+
+/* Màn Đăng nhập (14/12/2026): lib/presentation/auth/login_page.dart */
+.kl-login-head { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 56px 24px 52px; background: var(--brand-forest); color: var(--brand-cream); text-align: center; }
+.kl-login-head--compact { padding: 40px 24px 44px; }
+.kl-login-head__leaf { width: 104px; height: 104px; }
+.kl-login-head--compact .kl-login-head__leaf { width: 56px; height: 56px; }
+.kl-login-head__name { margin-top: var(--space-4); font: 600 28px/36px var(--font-system); }
+.kl-login-head--compact .kl-login-head__name { font-size: 22px; line-height: 28px; }
+.kl-login-head__sub { margin-top: var(--space-8); max-width: 290px; font-size: 14px; line-height: 20px; letter-spacing: 0.25px; color: var(--on-brand-forest-variant); }
+.kl-login-head__skip { position: absolute; top: var(--space-8); right: var(--space-8); color: var(--brand-cream); }
+.kl-login-sheet { position: relative; margin-top: -28px; padding: 28px var(--space-24) var(--space-24); border-radius: var(--radius-28) var(--radius-28) 0 0; background: var(--surface); display: flex; flex-direction: column; gap: var(--space-12); }
+.kl-login-note { margin-top: var(--space-12); font-size: 12px; line-height: 16px; letter-spacing: 0.4px; color: var(--on-surface-variant); }
+.kl-field__label--surface { background: var(--surface); }
+.kl-field__trail { margin-left: auto; color: var(--on-surface-variant); }
+.kl-field--error { border: 2px solid var(--error); }
+.kl-field--error .kl-field__label { color: var(--error); }
+.kl-field__error { margin: var(--space-4) var(--space-16) 0; font-size: 12px; line-height: 16px; letter-spacing: 0.4px; color: var(--error); }
+.kl-blocked { margin-top: calc(var(--space-4) * -1); text-align: center; font-size: 12px; line-height: 16px; letter-spacing: 0.4px; color: var(--on-surface-variant); }
+.kl-infocard { display: flex; gap: var(--space-12); padding: var(--space-16); border-radius: var(--radius-12); background: var(--surface-container-high); font-size: 14px; line-height: 20px; letter-spacing: 0.25px; }
+.kl-infocard .ico { color: var(--primary); font-size: 22px; }
+.kl-infocard__title { font-weight: 500; letter-spacing: 0.1px; }
+.kl-infocard__body { margin-top: 2px; color: var(--on-surface-variant); }

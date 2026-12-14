@@ -20,7 +20,7 @@ Kiểng lá là ứng dụng sổ tay chăm cây cho một người sưu tầm k
 - `error` chỉ nghĩa là quá hạn bón phân (nhãn, chấm, dòng phụ đỏ). Không dùng `error` cho trang trí hay cảnh báo thời tiết.
 - Thời tiết dùng họ `tertiary`, và chỉ tô màu khi thời tiết đòi việc: thẻ thời tiết nền `tertiary-container` khi có lời khuyên được nhắc; giữa đợt hoặc bình thường thì `surface-container-high`. Ghi chú hoãn bón nền `surface-container-high`, biểu tượng ô dù `tertiary`.
 - Màu vùng `zone-covered`, `zone-rain-exposed`, `zone-indoor` dùng trên sơ đồ, chú giải, và làm chấm 10px trước tên chỗ trên Hôm nay. Trên sơ đồ: tô vùng ở 35% trên `surface`, nền không gian ở 12%, ô chú giải 50% kèm viền đậm. `zone-rain-exposed` và `zone-indoor` dưới 3:1 trên `surface` sáng, nên luôn đi kèm tên vùng.
-- Màu thương hiệu `brand-forest`, `brand-leaf`, `brand-cream` và `on-brand-forest-variant` chỉ dùng cho logo, app icon và màn khởi động (`AppIcon`, `SplashScreen`). Không đưa chúng vào các màn bên trong: ở đó mọi màu vẫn sinh từ `seed`.
+- Màu thương hiệu `brand-forest`, `brand-leaf`, `brand-cream` và `on-brand-forest-variant` chỉ dùng cho logo, app icon, màn khởi động và đầu màn Đăng nhập lần đầu (`AppIcon`, `SplashScreen`, `LoginHeader`). Không đưa chúng vào các màn bên trong: ở đó mọi màu vẫn sinh từ `seed`.
 - Ứng dụng hiện chỉ bật chủ đề Sáng. Giá trị chủ đề Tối là những gì Material 3 sinh từ cùng màu gốc, để dùng khi bật chế độ tối.
 
 ## Chữ
@@ -49,14 +49,16 @@ Kiểng lá là ứng dụng sổ tay chăm cây cho một người sưu tầm k
 - Khi vẽ vùng, cây và kệ vẫn hiện mờ 35% để biết đang vẽ quanh cây nào. Khi kéo cây qua kệ, báo trước cây sẽ nằm ở đâu ("Thả để đặt lên tầng trên cùng của Kệ sắt"), không chỉ báo sau khi thả.
 - Hồ sơ cây, từ trên xuống: `PlantHero` (ảnh 320px có nút nổi, tên, dòng phụ, nút chỗ đặt), `FertilizeCard`, `QuickLog`, `CareJournal`, `PlantInfo`. Cây không còn nuôi: `PlantStatusCard` thay cho bón phân và ghi việc. Hành động hằng ngày ở trên, thông tin mua bán ở cuối.
 - Thêm cây, từ trên xuống: `PhotoField`, `CultivarField`, `ChoiceChips` ngày mua, `ChoiceChips` đặt ở đâu (chỉ khi thêm), dòng mã và "Thêm chi tiết" (người bán, giá, tên khoa học, ghi chú), rồi `SaveBar` ghim dưới. Lưu xong hiện `SavedSheet`. Màn mở toàn màn hình với nút đóng (X), không phải quay lại.
-- Nút bị khoá thì nói còn thiếu gì, không chỉ làm mờ.
+- Đăng nhập, lần đầu mở: `LoginHeader` (lá trên `brand-forest`, "Bỏ qua"), rồi `SignInOptions` chỉ có Google và email. Chọn email thì đầu thu gọn và hiện `EmailAuthForm` (nút chuyển Đăng nhập / Tạo tài khoản, một nút chính). Mở từ Cài đặt khi đang không tài khoản: trang thường "Giữ dữ liệu bằng tài khoản" có nút quay lại, `InfoCard` giữ dữ liệu ở đầu, không có đầu xanh và "Bỏ qua".
+- Nút bị khoá thì nói còn thiếu gì, không chỉ làm mờ (`SubmitHint`).
+- Lỗi của ô nhập hiện ngay dưới ô đó, không ở thanh thông báo. Tin cần ở lại để đọc (đã gửi thư, dữ liệu được giữ) dùng `InfoCard`; thanh thông báo chỉ cho tin thoáng qua có Hoàn tác.
 - Mọi ô nhập tên cây hoặc tìm kiếm tắt tự sửa chính tả và gợi ý chữ: tên Latin của kiểng lá hay bị bàn phím sửa sai.
 - Ngày không có việc thì không có bản tin; màn Hôm nay khen "Xong việc hôm nay" (hoặc "Hôm nay không có việc") kèm lần bón tới.
 
 ## Biểu tượng
 
 - Dùng bộ Material Icons của Flutter, kiểu outlined, 24px (16px trong hàng số đo thời tiết). Trong bản xem trước, tải phông "Material Icons Outlined" từ Google Fonts.
-- Biểu tượng đang dùng: `wb_sunny` (Hôm nay, nắng nóng), `grid_view` (Bộ sưu tập), `add_circle_outline` (Thêm cây), `map` (Không gian), `settings` (Cài đặt), `eco` (ảnh cây trống, xong việc), `thunderstorm` (mưa), `wb_cloudy` (bình thường), `cloud_off` (thiếu dữ liệu), `umbrella` (hoãn bón), `notifications_none` (bản tin), `check` (đã xong), `search` (kiểm tra), `open_with` (Sắp xếp cây), `crop_square` (Vẽ vùng), `shelves` (Thêm kệ), `water_drop` (ghi bón cả vùng), `calendar_today` (chu kỳ bón), `delete` (xoá), `chevron_right` (mở tiếp), `arrow_back` (quay lại), `edit` (sửa hồ sơ), `more_horiz` (thêm thao tác), `tune` (đổi chu kỳ), `bug_report` (phun thuốc), `yard` (thay chậu), `edit_note` (ghi chú), `restore` (đánh dấu đang nuôi), `add` (loại phân mới, thêm cây khác), `photo_camera` (chụp ảnh, đổi ảnh), `photo_library` (thư viện), `sell` (mã ID). Tưới cũng dùng `water_drop`.
+- Biểu tượng đang dùng: `wb_sunny` (Hôm nay, nắng nóng), `grid_view` (Bộ sưu tập), `add_circle_outline` (Thêm cây), `map` (Không gian), `settings` (Cài đặt), `eco` (ảnh cây trống, xong việc), `thunderstorm` (mưa), `wb_cloudy` (bình thường), `cloud_off` (thiếu dữ liệu), `umbrella` (hoãn bón), `notifications_none` (bản tin), `check` (đã xong), `search` (kiểm tra), `open_with` (Sắp xếp cây), `crop_square` (Vẽ vùng), `shelves` (Thêm kệ), `water_drop` (ghi bón cả vùng), `calendar_today` (chu kỳ bón), `delete` (xoá), `chevron_right` (mở tiếp), `arrow_back` (quay lại), `edit` (sửa hồ sơ), `more_horiz` (thêm thao tác), `tune` (đổi chu kỳ), `bug_report` (phun thuốc), `yard` (thay chậu), `edit_note` (ghi chú), `restore` (đánh dấu đang nuôi), `add` (loại phân mới, thêm cây khác), `photo_camera` (chụp ảnh, đổi ảnh), `photo_library` (thư viện), `sell` (mã ID), `mail` (đăng nhập bằng email), `visibility` (hiện mật khẩu), `mark_email_read` (đã gửi thư), `cloud_done` (dữ liệu được giữ). Tưới cũng dùng `water_drop`.
 - Logo là hình lá (nhóm tài sản Logo); tên "Kiểng lá" vẫn đặt bằng chữ thường của hệ thống, không ghép chữ vào logo.
 
 ## Ảnh cây

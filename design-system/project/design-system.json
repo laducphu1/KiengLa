@@ -41,9 +41,9 @@
     "sections": []
   },
   "lastChange": {
-    "at": "2026-12-14T15:40:00Z",
+    "at": "2026-12-14T15:56:00Z",
     "by": "Claude",
     "via": "Claude Code",
-    "note": "Thêm nhóm Khởi động (AppIcon, SplashScreen), nhóm tài sản Logo và 4 màu thương hiệu"
+    "note": "Thêm nhóm Đăng nhập: LoginHeader, SignInOptions, EmailAuthForm, SubmitHint, InfoCard"
   }
 }
