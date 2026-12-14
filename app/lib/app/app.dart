@@ -12,6 +12,7 @@ import '../presentation/auth/login_page.dart';
 import '../presentation/care/care_widgets.dart';
 import '../presentation/onboarding/onboarding_page.dart';
 import '../presentation/session/session_cubit.dart';
+import '../presentation/session/splash_loading.dart';
 import '../presentation/shell/app_shell.dart';
 import '../presentation/shell/nav_cubit.dart';
 import 'env.dart';
@@ -86,8 +87,7 @@ class SessionGate extends StatelessWidget {
   Widget build(BuildContext context) =>
       BlocBuilder<SessionCubit, SessionState>(
         builder: (context, state) => switch (state) {
-          SessionLoading() =>
-            const Scaffold(body: Center(child: CircularProgressIndicator())),
+          SessionLoading() => const SplashLoading(),
           SessionSignedOut() => const LoginPage(),
           SessionError(:final message) => Scaffold(
               body: SafeArea(
@@ -130,7 +130,7 @@ class _OnboardingGateState extends State<_OnboardingGate> {
         builder: (context, snap) {
           final settings = snap.data;
           if (settings == null) {
-            return const Scaffold(body: Center(child: CircularProgressIndicator()));
+            return const SplashLoading();
           }
           if (!settings.onboardingDone) return OnboardingPage(initial: settings);
           return BlocProvider(create: (_) => NavCubit(), child: const _DigestOpenListener(child: AppShell()));

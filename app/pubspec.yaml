@@ -31,9 +31,12 @@ dev_dependencies:
   bloc_test: ^10.0.1
   mocktail: ^1.0.5
   flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.7
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/splash/leaf.png
 
 # App icon: vẽ bằng tool/make_app_icon.py rồi chạy `dart run flutter_launcher_icons`.
 flutter_launcher_icons:
@@ -45,3 +48,14 @@ flutter_launcher_icons:
   adaptive_icon_background: "#173A19"
   adaptive_icon_foreground: assets/icon/icon_foreground.png
   adaptive_icon_monochrome: assets/icon/icon_monochrome.png
+
+# Màn khởi động tĩnh của iOS/Android: lá D2 trên nền xanh rừng, trùng màu app icon.
+# Ảnh vẽ bằng tool/make_app_icon.py; chạy `dart run flutter_native_splash:create`.
+flutter_native_splash:
+  color: "#173A19"
+  image: assets/splash/leaf.png
+  android_12:
+    color: "#173A19"
+    icon_background_color: "#173A19"
+    image: assets/splash/leaf_android12.png
+  web: false

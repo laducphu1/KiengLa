@@ -4,11 +4,17 @@ Chạy từ thư mục app/:
     python3 tool/make_app_icon.py
 rồi:
     dart run flutter_launcher_icons
+    dart run flutter_native_splash:create
 
 Sinh ra trong assets/icon/:
 - icon.png             1024x1024, nền đặc (iOS, Android bản cũ)
 - icon_foreground.png  1024x1024, nền trong, lá nằm trong vùng an toàn của icon adaptive
 - icon_monochrome.png  1024x1024, một màu (icon theo chủ đề của Android 13+)
+
+và trong assets/splash/ (màn khởi động, nền #173A19):
+- leaf.png             576x576, chỉ có lá, ở mật độ 4x (hiện cỡ 144pt). Màn tải
+                       của Flutter (SplashLoading) dùng lại đúng ảnh này để lá không xê dịch.
+- leaf_android12.png   960x960, lá nhỏ hơn cho khung icon tròn của Android 12+
 
 Chỉ cần Pillow. Hình học viết theo hệ toạ độ 0..100 giống bản thiết kế trên canvas.
 """
@@ -128,7 +134,12 @@ def main():
     # Vùng an toàn của icon adaptive là 66/108 ở giữa; để lá chiếm ~54% cho chắc.
     render(1024, 0.54).save(os.path.join(out, "icon_foreground.png"))
     render(1024, 0.54, mono=True).save(os.path.join(out, "icon_monochrome.png"))
-    print("Đã ghi", os.path.abspath(out))
+    splash = os.path.join(os.path.dirname(__file__), "..", "assets", "splash")
+    os.makedirs(splash, exist_ok=True)
+    render(576, 0.70).save(os.path.join(splash, "leaf.png"))
+    # Android 12+ hiện ảnh 960px trong khung 240dp; 0.42 cho lá to bằng bản 144pt ở trên.
+    render(960, 0.42).save(os.path.join(splash, "leaf_android12.png"))
+    print("Đã ghi", os.path.abspath(out), "và", os.path.abspath(splash))
 
 
 if __name__ == "__main__":

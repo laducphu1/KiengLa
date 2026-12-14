@@ -91,6 +91,14 @@ Hướng D2: lá tim kiểu Philodendron, đốm nửa trăng kem, nghiêng nh�
 - Đổi icon: sửa script, chạy `python3 tool/make_app_icon.py` rồi `dart run flutter_launcher_icons` trong `app/`.
 - Sau khi chạy flutter_launcher_icons, xem lại `project.pbxproj`: bản 0.14.4 ghi nhầm `ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = AppIcon`, cần hoàn tác dòng đó.
 
+## Màn khởi động (splash)
+
+Thiết kế trên canvas "Kiểng lá – Splash screen": lá D2 ở giữa nền `#173A19`, trùng nền app icon nên lúc mở app icon như phóng to thành splash.
+
+- Splash tĩnh của iOS/Android do `flutter_native_splash` sinh từ `app/assets/splash/` (cũng do `tool/make_app_icon.py` vẽ). Đổi thì chạy `dart run flutter_native_splash:create` trong `app/`.
+- Lệnh đó viết lại toàn bộ `ios/Runner/Info.plist` (đổi thụt lề, thêm `UIStatusBarHidden`): hoàn tác file này, chỉ giữ thay đổi mình chủ ý. `UIStatusBarStyleLightContent` trong `Info.plist` là để chữ thanh trạng thái sáng trên splash.
+- Khi Flutter chạy, `SplashLoading` (`lib/presentation/session/splash_loading.dart`) thay cho vòng xoay lúc chờ đăng nhập và tải cài đặt: cùng nền, cùng ảnh lá ở đúng giữa nên không xê dịch. Chờ quá 1 giây mới hiện thêm tên app, thanh tiến trình và "Đang mở vườn của bạn…".
+
 ## Kiểm tra tiêu chí "Xong khi" của M0
 
 1. Cấu hình Firebase dev, chạy trên iPhone và máy Android.
