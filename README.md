@@ -77,6 +77,7 @@ khoản ẩn danh như trước. Đang ẩn danh mà tạo tài khoản (Cài đ
 thì tài khoản mới được nối vào tài khoản ẩn danh, giữ nguyên cây và nhật ký; đăng nhập
 vào tài khoản đã có từ trước thì chuyển sang dữ liệu của tài khoản đó.
 
+- Giao diện (thiết kế trên canvas "Kiểng lá – Đăng nhập"): lần đầu mở, nửa trên nền `#173A19` với lá của logo nối tiếp splash, nửa dưới chỉ có hai lựa chọn Google / email. Chọn email mới mở ô nhập, với nút chuyển Đăng nhập / Tạo tài khoản. Lỗi hiện ngay dưới ô nhập; nút bị khoá có dòng nói còn thiếu gì; quên mật khẩu hiện thẻ "Đã gửi thư". Mở từ Cài đặt thì là trang thường "Giữ dữ liệu bằng tài khoản", mặc định ở Tạo tài khoản.
 - Mã: `lib/data/firestore/firebase_auth_repository.dart`, `lib/presentation/auth/login_page.dart`.
 - iOS: `Info.plist` có URL scheme `REVERSED_CLIENT_ID` và `GIDClientID` cho Google. Đổi dự
   án Firebase thì cập nhật hai giá trị này.
